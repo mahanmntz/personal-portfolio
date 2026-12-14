@@ -1,3 +1,4 @@
+import { sanityThumbnail } from "@/lib/sanity-thumbnail";
 import Image from "next/image";
 import Link from "next/link";
 import { projectsQuery } from "@/lib/sanity.query";
@@ -45,7 +46,7 @@ export default async function FeaturedProjects() {
               >
                 {project.logo ? (
                   <Image
-                    src={project.logo}
+                    src={sanityThumbnail(project.logo, 120)}
                     width={60}
                     height={60}
                     alt={project.name}

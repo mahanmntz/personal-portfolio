@@ -1,3 +1,4 @@
+import { sanityThumbnail } from "@/lib/sanity-thumbnail";
 import Image from "next/image";
 import { Metadata } from "next";
 import { profileQuery } from "@/lib/sanity.query";
@@ -63,13 +64,12 @@ export default async function About() {
           <aside className="flex flex-col lg:justify-self-center justify-self-start gap-y-8 lg:order-1 order-none mb-12">
             <Slide delay={0.1}>
               <div className="sticky top-10">
-                {profile?.profileImage.image ? (
+                {profile?.profileImage?.image ? (
                   <Image
                     className="rounded-2xl mb-4 object-cover max-h-96 min-h-96 bg-top transition-transform duration-300 ease-out md:hover:scale-[1.05] md:hover:-rotate-2"
-                    src={profile?.profileImage.image}
+                    src={sanityThumbnail(profile?.profileImage?.image, 800)}
                     width={400}
                     height={400}
-                    quality={100}
                     alt={profile?.profileImage.alt}
                     placeholder="blur"
                     blurDataURL={profile?.profileImage.lqip}

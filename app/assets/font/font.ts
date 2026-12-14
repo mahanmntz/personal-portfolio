@@ -25,6 +25,7 @@ export const incognito = localFont({
   ],
   variable: "--incognito",
   display: "swap",
+  preload: false,
 });
 
 export const gitlabmono = localFont({
@@ -52,4 +53,5 @@ export const gitlabmono = localFont({
   ],
   variable: "--gitlabmono",
   display: "swap",
+  preload: false,
 });

@@ -1,3 +1,4 @@
+import { sanityThumbnail } from "@/lib/sanity-thumbnail";
 import Image from "next/image";
 import { jobQuery } from "@/lib/sanity.query";
 import type { JobType } from "@/types";
@@ -38,7 +39,7 @@ export default async function Job() {
                   className="grid place-items-center dark:bg-primary-bg bg-secondary-bg border dark:border-zinc-800 border-zinc-200 min-h-[80px] min-w-[80px] p-2 rounded-md overflow-clip relative"
                 >
                   <Image
-                    src={job.logo}
+                    src={sanityThumbnail(job.logo, 100)}
                     className="object-cover duration-300"
                     alt={`${job.name} logo`}
                     width={50}

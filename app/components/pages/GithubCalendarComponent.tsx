@@ -1,4 +1,4 @@
-import ContributionGraph from "./ContributionGraph";
+import DeferredContributionGraph from "./DeferredContributionGraph";
 import { Slide } from "@/app/animation/Slide";
 import ScrambleText from "@/app/animation/ScrambleText";
 
@@ -12,7 +12,7 @@ export default function GithubCalendarComponent() {
       </Slide>
 
       <Slide delay={0.18}>
-        <ContributionGraph />
+        <DeferredContributionGraph />
       </Slide>
     </section>
   );

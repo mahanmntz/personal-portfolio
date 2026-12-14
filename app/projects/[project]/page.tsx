@@ -1,3 +1,4 @@
+import { sanityThumbnail } from "@/lib/sanity-thumbnail";
 import Image from "next/image";
 import { Metadata } from "next";
 import { singleProjectQuery, projectPathsQuery } from "@/lib/sanity.query";
@@ -130,9 +131,8 @@ export default async function Project({ params }: Props) {
               <Image
                 className="rounded-xl border dark:border-zinc-800 border-zinc-100 object-cover"
                 fill
-                src={project.coverImage.image}
+                src={sanityThumbnail(project.coverImage.image, 1440)}
                 alt={project.coverImage.alt ?? project.name}
-                quality={100}
                 placeholder={project.coverImage?.lqip ? `blur` : "empty"}
                 blurDataURL={project.coverImage?.lqip || ""}
               />

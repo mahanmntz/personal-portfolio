@@ -1,33 +1,17 @@
-"use client";
-import { useEffect, useState } from "react";
-
-// Types out `text` character by character. Lower `speed` = faster.
+// Keep the typewriter styling without holding the actual heading until hydration.
 export default function Typewriter({
   text,
-  speed = 32,
   className,
 }: {
   text: string;
-  speed?: number;
   className?: string;
 }) {
-  const [count, setCount] = useState(0);
-  const done = count >= text.length;
-
-  useEffect(() => {
-    if (done) return;
-    const id = setTimeout(() => setCount((c) => c + 1), speed);
-    return () => clearTimeout(id);
-  }, [count, done, speed]);
-
   return (
-    <span className={className} aria-label={text}>
-      {text.slice(0, count)}
+    <span className={className}>
+      {text}
       <span
         aria-hidden="true"
-        className={`inline-block w-[3px] h-[0.85em] translate-y-[0.05em] ml-1 bg-current ${
-          done ? "animate-pulse" : ""
-        }`}
+        className="ml-1 inline-block h-[0.85em] w-[3px] translate-y-[0.05em] bg-current motion-safe:animate-pulse"
       />
     </span>
   );

@@ -1,5 +1,6 @@
+import { sanityThumbnail } from "@/lib/sanity-thumbnail";
 import Link from "next/link";
-import Image from "next/legacy/image";
+import Image from "next/image";
 import { postsQuery } from "@/lib/sanity.query";
 import type { PostType } from "@/types";
 import { sanityFetch } from "@/lib/sanity.client";
@@ -25,14 +26,13 @@ export default async function FeaturedPosts({ params }: { params?: string }) {
               className="flex flex-col gap-4 dark:bg-primary-bg bg-secondary-bg p-5 rounded-lg border dark:border-zinc-800 border-zinc-200"
             >
               <Image
-                src={post.coverImage?.image}
+                src={post.coverImage?.image ? sanityThumbnail(post.coverImage.image, 800) : "/og.png"}
                 className="dark:bg-zinc-800 bg-zinc-100 rounded-md object-cover"
                 alt={post.coverImage?.alt || post.title}
                 width={400}
                 height={230}
-                placeholder={post.coverImage ? "blur" : "empty"}
+                placeholder={post.coverImage?.lqip ? "blur" : "empty"}
                 blurDataURL={post.coverImage?.lqip || ""}
-                quality={100}
                 loading="lazy"
               />
               <div className="max-w-lg">

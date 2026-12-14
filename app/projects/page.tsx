@@ -1,3 +1,4 @@
+import { sanityThumbnail } from "@/lib/sanity-thumbnail";
 import Image from "next/image";
 import Link from "next/link";
 import { Metadata } from "next";
@@ -46,7 +47,7 @@ export default async function Project() {
               >
                 {project.logo ? (
                   <Image
-                    src={project.logo}
+                    src={sanityThumbnail(project.logo, 120)}
                     width={60}
                     height={60}
                     alt={project.name}

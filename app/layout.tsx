@@ -52,6 +52,8 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const analyticsId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body
@@ -65,12 +67,14 @@ export default function RootLayout({
           <SwipeNavigation />
           <CursorEffects />
         </Providers>
+        {analyticsId && (
+          <Script
+            strategy="lazyOnload"
+            src="https://cloud.umami.is/script.js"
+            data-website-id={analyticsId}
+          />
+        )}
       </body>
-      <Script
-        defer
-        src="https://cloud.umami.is/script.js"
-        data-website-id={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
-      />
     </html>
   );
 }
