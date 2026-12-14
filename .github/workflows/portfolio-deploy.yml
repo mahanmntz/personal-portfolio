@@ -1,0 +1,103 @@
+name: Deploy portfolio to VPS
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: portfolio-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      NEXT_PUBLIC_SANITY_PROJECT_ID: jcqmv8tv
+      NEXT_PUBLIC_SANITY_DATASET: production
+      NEXT_PUBLIC_SANITY_API_VERSION: '2023-07-21'
+      NEXT_PUBLIC_GITHUB_USERNAME: mahanmntz
+      NEXT_PUBLIC_GITHUB_JOIN_YEAR: '2022'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Package public static export
+        run: |
+          set -euo pipefail
+          for f in index.html projects.html studio.html 404.html; do test -s "out/$f"; done
+          test -z "$(find out -type l -print -quit)"
+          test -z "$(find out \( -name '.env*' -o -name '.git' -o -name '*.map' \) -print -quit)"
+          printf '{"sha":"%s"}\n' "$GITHUB_SHA" > out/__portfolio_revision.json
+          mkdir -p "$RUNNER_TEMP/portfolio-payload"
+          out="$RUNNER_TEMP/portfolio-payload"
+          tar -C ./out -czf "$out/site.tar.gz" .
+          printf '%s\n' "$GITHUB_SHA" > "$out/revision"
+          sha256sum "$out/site.tar.gz" | cut -d ' ' -f 1 > "$out/sha256"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: portfolio-public-static
+          path: ${{ runner.temp }}/portfolio-payload
+          if-no-files-found: error
+          retention-days: 3
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          name: portfolio-public-static
+          path: ${{ runner.temp }}/portfolio-payload
+      - name: Publish the VPS deployment snapshot
+        id: publish
+        working-directory: ${{ runner.temp }}/portfolio-payload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          url="https://github.com/$GITHUB_REPOSITORY.git"
+          main=$(git ls-remote --exit-code "$url" refs/heads/main | cut -f1)
+          if [[ "$main" != "$GITHUB_SHA" ]]; then
+            echo "A newer main commit exists; not deploying this build."
+            echo 'published=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          test "$(cat revision)" = "$GITHUB_SHA"
+          git init --initial-branch=vps-build -q
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' add revision sha256 site.tar.gz
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Portfolio build $GITHUB_SHA"
+          prior=$(git ls-remote "$url" refs/heads/vps-build | cut -f1)
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          git -c "http.extraHeader=Authorization: Basic $auth" push "$url" --force-with-lease="refs/heads/vps-build:$prior" HEAD:refs/heads/vps-build
+          echo 'published=true' >> "$GITHUB_OUTPUT"
+      - name: Verify the VPS is serving this exact commit
+        if: steps.publish.outputs.published == 'true'
+        run: |
+          set -euo pipefail
+          for i in {1..24}; do
+            if curl -fsS --max-time 8 -H 'Cache-Control: no-cache' "https://mahanmontazeri.ir/__portfolio_revision.json?v=$GITHUB_SHA" |
+               jq -e --arg sha "$GITHUB_SHA" '.sha == $sha' >/dev/null; then
+              curl -fsS --max-time 8 -o /dev/null https://mahanmontazeri.ir/
+              echo "VPS confirmed at $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "The VPS did not serve $GITHUB_SHA in time." >&2
+          exit 1
