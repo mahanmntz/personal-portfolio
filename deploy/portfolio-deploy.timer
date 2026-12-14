@@ -1,0 +1,11 @@
+[Unit]
+Description=Check for a new portfolio build
+
+[Timer]
+OnBootSec=35s
+OnUnitInactiveSec=40s
+AccuracySec=5s
+Unit=portfolio-deploy.service
+
+[Install]
+WantedBy=timers.target

@@ -1,22 +1,15 @@
-import Image from "next/image";
-import Logo from "@/public/logo.png";
-
-// Shown automatically by Next.js while a route segment is loading.
 export default function Loading() {
   return (
-    <div className="min-h-[70vh] w-full flex items-center justify-center">
-      <div className="relative grid place-items-center">
-        {/* spinning ring in the app's accent color */}
-        <span className="absolute h-24 w-24 rounded-full border-2 border-transparent border-t-primary-color dark:border-t-primary-color animate-spin" />
-        {/* logo gently pulsing in the center */}
-        <Image
-          src={Logo}
-          width={48}
-          height={48}
-          alt="Loading"
-          priority
-          className="animate-pulse"
+    <div className="grid min-h-[55vh] place-items-center px-6">
+      <div
+        role="status"
+        className="flex items-center gap-3 text-sm text-zinc-600 dark:text-zinc-300"
+      >
+        <span
+          aria-hidden="true"
+          className="h-5 w-5 rounded-full border-2 border-current border-r-transparent text-violet-600 motion-safe:animate-spin dark:text-violet-400"
         />
+        <span>Loading page…</span>
       </div>
     </div>
   );

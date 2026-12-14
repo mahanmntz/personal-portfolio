@@ -1,0 +1,17 @@
+[Unit]
+Description=Pull and activate validated portfolio builds
+After=network-online.target nginx.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=portfolio-deploy
+Group=portfolio-deploy
+ExecStart=/usr/local/libexec/portfolio-pull
+TimeoutStartSec=90
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/portfolio
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
