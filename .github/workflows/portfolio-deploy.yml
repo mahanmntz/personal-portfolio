@@ -2,8 +2,6 @@ name: Deploy portfolio to VPS
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: '2-57/5 * * * *'
   workflow_dispatch:
     inputs:
       content_only:
@@ -39,7 +37,7 @@ jobs:
       - name: Check published Sanity content
         id: content
         env:
-          CONTENT_ONLY: ${{ github.event_name == 'schedule' || inputs.content_only == true }}
+          CONTENT_ONLY: ${{ inputs.content_only == true }}
         run: |
           set -euo pipefail
           fingerprint="$(python3 deploy/sanity-content-fingerprint.py)"
