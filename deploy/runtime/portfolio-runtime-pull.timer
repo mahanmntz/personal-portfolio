@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for a new portfolio code artifact
+
+[Timer]
+OnBootSec=25
+OnUnitInactiveSec=45
+AccuracySec=5
+
+[Install]
+WantedBy=timers.target

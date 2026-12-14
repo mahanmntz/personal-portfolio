@@ -58,6 +58,7 @@ export const projectsQuery = groq`*[_type == "project"] | order(coalesce(order, 
 
 export const singleProjectQuery = groq`*[_type == "project" && slug.current == $slug][0]{
   _id,
+  "slug": slug.current,
   name,
   projectUrl,
   repository,
@@ -87,7 +88,7 @@ export const featuredPostsQuery = groq`*[_type == "Post" && featured == true] | 
   ${postField}
 }`;
 
-export const singlePostQuery = groq`*[_type == "Post" && slug.current == $slug][0]{
+export const singlePostQuery = groq`*[_type == "Post" && isPublished == true && slug.current == $slug][0]{
   ${postField},
   _updatedAt,
   canonicalLink,
@@ -110,7 +111,3 @@ export const quotesQuery = groq`*[_type == "quote"] | order(_createdAt desc){
   lyric,
   artist,
 }`;
-
-// Slug lists used by generateStaticParams() to pre-build every page at build time
-export const postPathsQuery = groq`*[_type == "Post" && defined(slug.current)]{ "slug": slug.current }`;
-export const projectPathsQuery = groq`*[_type == "project" && defined(slug.current)]{ "slug": slug.current }`;

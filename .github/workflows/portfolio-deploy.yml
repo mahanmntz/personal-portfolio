@@ -1,15 +1,11 @@
-name: Deploy portfolio to VPS
+name: Deploy portfolio code to VPS
 on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      content_only:
-        description: Only rebuild if published Sanity content changed
-        type: boolean
-        default: false
 
-permissions: {}
+permissions:
+  contents: read
 concurrency:
   group: portfolio-production
   cancel-in-progress: false
@@ -19,14 +15,10 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    outputs:
-      changed: ${{ steps.content.outputs.changed }}
-    permissions:
-      contents: read
     env:
       NEXT_PUBLIC_SANITY_PROJECT_ID: jcqmv8tv
       NEXT_PUBLIC_SANITY_DATASET: production
-      NEXT_PUBLIC_SANITY_API_VERSION: '2023-07-21'
+      NEXT_PUBLIC_SANITY_API_VERSION: '2025-02-19'
       NEXT_PUBLIC_GITHUB_USERNAME: mahanmntz
       NEXT_PUBLIC_GITHUB_JOIN_YEAR: '2022'
       NEXT_TELEMETRY_DISABLED: '1'
@@ -34,64 +26,44 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Check published Sanity content
-        id: content
-        env:
-          CONTENT_ONLY: ${{ inputs.content_only == true }}
-        run: |
-          set -euo pipefail
-          fingerprint="$(python3 deploy/sanity-content-fingerprint.py)"
-          printf 'fingerprint=%s\n' "$fingerprint" >> "$GITHUB_OUTPUT"
-          if [[ "$CONTENT_ONLY" == true ]] &&
-             curl -fsS --max-time 10 -H 'Cache-Control: no-cache' "https://mahanmontazeri.ir/__portfolio_revision.json?v=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" |
-               jq -e --arg sha "$GITHUB_SHA" --arg content "$fingerprint" '.sha == $sha and .content_sha == $content' >/dev/null; then
-            echo 'changed=false' >> "$GITHUB_OUTPUT"
-            echo 'No change to published Sanity content.' >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo 'changed=true' >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        if: steps.content.outputs.changed == 'true'
         with:
           node-version: '24'
           cache: npm
       - run: npm ci --no-audit --no-fund
-        if: steps.content.outputs.changed == 'true'
       - run: npm run build
-        if: steps.content.outputs.changed == 'true'
-      - name: Package public static export
-        if: steps.content.outputs.changed == 'true'
-        env:
-          CONTENT_SHA: ${{ steps.content.outputs.fingerprint }}
+      - name: Package verified standalone app
         run: |
           set -euo pipefail
-          for f in index.html projects.html studio.html 404.html; do test -s "out/$f"; done
-          test -z "$(find out -type l -print -quit)"
-          test -z "$(find out \( -name '.env*' -o -name '.git' -o -name '*.map' \) -print -quit)"
-          build_id="gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          test "$(python3 deploy/sanity-content-fingerprint.py)" = "$CONTENT_SHA" || {
-            echo "Sanity content changed during the build; the next check will rebuild." >&2
-            exit 1
-          }
-          printf '{"sha":"%s","build_id":"%s","content_sha":"%s"}\n' "$GITHUB_SHA" "$build_id" "$CONTENT_SHA" > out/__portfolio_revision.json
-          mkdir -p "$RUNNER_TEMP/portfolio-payload"
-          out="$RUNNER_TEMP/portfolio-payload"
-          tar -C ./out -czf "$out/site.tar.gz" .
-          printf '%s\n' "$GITHUB_SHA" > "$out/revision"
-          printf '%s\n' "$build_id" > "$out/build-id"
-          printf '%s\n' "$CONTENT_SHA" > "$out/content-sha"
-          sha256sum "$out/site.tar.gz" | cut -d ' ' -f 1 > "$out/sha256"
+          root=.next/standalone
+          test -s "$root/server.js"
+          mkdir -p "$root/.next" "$RUNNER_TEMP/runtime"
+          cp -R public "$root/public"
+          cp -R .next/static "$root/.next/static"
+          test -z "$(find "$root" \( -name .git -o -name '.env*' \) -print -quit)"
+          printf '{"sha":"%s"}\n' "$GITHUB_SHA" > "$root/public/__portfolio_runtime.json"
+          # Trace output can contain symlinks. Dereference only links contained in the bundle.
+          python3 - "$root" <<'PY'
+          from pathlib import Path
+          import sys
+          root = Path(sys.argv[1]).resolve()
+          for path in root.rglob('*'):
+              if path.is_symlink() and not path.resolve(strict=True).is_relative_to(root):
+                  raise SystemExit("Runtime archive contains an out-of-tree symlink")
+          PY
+          tar --dereference -C "$root" -czf "$RUNNER_TEMP/runtime/runtime.tar.gz" .
+          test "$(stat -c %s "$RUNNER_TEMP/runtime/runtime.tar.gz")" -lt 95000000
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/runtime/revision"
+          (cd "$RUNNER_TEMP/runtime" && sha256sum runtime.tar.gz | cut -d ' ' -f1 > sha256)
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        if: steps.content.outputs.changed == 'true'
         with:
-          name: portfolio-public-static
-          path: ${{ runner.temp }}/portfolio-payload
+          name: portfolio-runtime
+          path: ${{ runner.temp }}/runtime
           if-no-files-found: error
           retention-days: 3
 
   deploy:
     needs: build
-    if: needs.build.outputs.changed == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     permissions:
@@ -99,52 +71,43 @@ jobs:
     steps:
       - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
         with:
-          name: portfolio-public-static
-          path: ${{ runner.temp }}/portfolio-payload
-      - name: Publish the VPS deployment snapshot
+          name: portfolio-runtime
+          path: ${{ runner.temp }}/runtime
+      - name: Publish code-only artifact
         id: publish
-        working-directory: ${{ runner.temp }}/portfolio-payload
+        working-directory: ${{ runner.temp }}/runtime
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           url="https://github.com/$GITHUB_REPOSITORY.git"
-          main=$(git ls-remote --exit-code "$url" refs/heads/main | cut -f1)
-          if [[ "$main" != "$GITHUB_SHA" ]]; then
-            echo "A newer main commit exists; not deploying this build."
+          if [[ $(git ls-remote --exit-code "$url" refs/heads/main | cut -f1) != "$GITHUB_SHA" ]]; then
             echo 'published=false' >> "$GITHUB_OUTPUT"
             exit 0
           fi
           test "$(cat revision)" = "$GITHUB_SHA"
-          build_id="$(cat build-id)"
-          test "$build_id" = "gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          git init --initial-branch=vps-build -q
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' add revision build-id content-sha sha256 site.tar.gz
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Portfolio build $GITHUB_SHA ($build_id)"
-          prior=$(git ls-remote "$url" refs/heads/vps-build | cut -f1)
+          git init -q --initial-branch=vps-runtime
+          git add revision sha256 runtime.tar.gz
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Portfolio code $GITHUB_SHA"
+          prior=$(git ls-remote "$url" refs/heads/vps-runtime | cut -f1)
           auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
           echo "::add-mask::$auth"
-          git -c "http.extraHeader=Authorization: Basic $auth" push "$url" --force-with-lease="refs/heads/vps-build:$prior" HEAD:refs/heads/vps-build
+          git -c "http.extraHeader=Authorization: Basic $auth" push "$url" --force-with-lease="refs/heads/vps-runtime:$prior" HEAD:refs/heads/vps-runtime
           echo 'published=true' >> "$GITHUB_OUTPUT"
-          echo "build_id=$build_id" >> "$GITHUB_OUTPUT"
-          content_sha="$(cat content-sha)"
-          [[ "$content_sha" =~ ^[0-9a-f]{64}$ ]]
-          echo "content_sha=$content_sha" >> "$GITHUB_OUTPUT"
-      - name: Verify the VPS is serving this exact build
+      - name: Verify the live runtime
         if: steps.publish.outputs.published == 'true'
-        env:
-          BUILD_ID: ${{ steps.publish.outputs.build_id }}
-          CONTENT_SHA: ${{ steps.publish.outputs.content_sha }}
         run: |
           set -euo pipefail
           for i in {1..24}; do
-            if curl -fsS --max-time 8 -H 'Cache-Control: no-cache' "https://mahanmontazeri.ir/__portfolio_revision.json?v=$BUILD_ID" |
-               jq -e --arg sha "$GITHUB_SHA" --arg build "$BUILD_ID" --arg content "$CONTENT_SHA" '.sha == $sha and .build_id == $build and .content_sha == $content' >/dev/null; then
-              curl -fsS --max-time 8 -o /dev/null https://mahanmontazeri.ir/
-              echo "VPS confirmed at $GITHUB_SHA ($BUILD_ID)" >> "$GITHUB_STEP_SUMMARY"
+            if curl --max-time 8 -fsS -H 'Cache-Control: no-cache' "https://mahanmontazeri.ir/__portfolio_runtime.json?v=$GITHUB_SHA" |
+                jq -e --arg sha "$GITHUB_SHA" '.sha == $sha' >/dev/null; then
+              for path in / /projects /blog /studio; do
+                curl --max-time 10 -fsS -o /dev/null "https://mahanmontazeri.ir$path"
+              done
+              echo "Verified runtime at $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
             sleep 10
           done
-          echo "The VPS did not serve $GITHUB_SHA ($BUILD_ID) in time." >&2
+          echo "The origin did not verify runtime $GITHUB_SHA." >&2
           exit 1

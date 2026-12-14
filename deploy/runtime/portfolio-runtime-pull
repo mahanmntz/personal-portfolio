@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+umask 022
+base=/srv/portfolio-runtime
+repo=https://github.com/mahanmntz/personal-portfolio.git
+cache="$base/source.git"
+exec 9>"$base/deploy.lock"
+flock -n 9 || exit 0
+[[ -d "$cache" ]] || git init --bare -q "$cache"
+git --git-dir="$cache" fetch --no-tags --depth=1 -q "$repo" refs/heads/vps-runtime
+sha=$(git --git-dir="$cache" show FETCH_HEAD:revision)
+digest=$(git --git-dir="$cache" show FETCH_HEAD:sha256)
+[[ "$sha" =~ ^[a-f0-9]{40}$ && "$digest" =~ ^[a-f0-9]{64}$ ]]
+rel="$base/releases/$sha-$digest"
+old=$(readlink "$base/current" 2>/dev/null || true)
+[[ "$old" != "$rel" ]] || exit 0
+stage=$(mktemp -d "$base/stage.XXXXXX")
+trap 'rm -rf -- "$stage"; rm -f -- "$base/current.next"' EXIT
+size=$(git --git-dir="$cache" cat-file -s FETCH_HEAD:runtime.tar.gz)
+[[ "$size" =~ ^[0-9]+$ ]] && (( size > 0 && size < 95000000 ))
+git --git-dir="$cache" show FETCH_HEAD:runtime.tar.gz > "$stage/runtime.tar.gz"
+(cd "$stage" && printf '%s  runtime.tar.gz\n' "$digest" | sha256sum -c --status)
+install -d -m 0755 "$stage/app"
+python3 - "$stage" "$sha" <<'PY'
+import json, sys, tarfile
+from pathlib import Path
+staging, sha = Path(sys.argv[1]), sys.argv[2]
+with tarfile.open(staging / "runtime.tar.gz") as bundle:
+    entries = bundle.getmembers()
+    if len(entries) > 85000 or sum(x.size for x in entries) > 600_000_000:
+        raise SystemExit("Runtime bundle exceeds limits")
+    for item in entries:
+        if not (item.isfile() or item.isdir()) or Path(item.name).is_absolute() or ".." in Path(item.name).parts:
+            raise SystemExit("Invalid runtime archive entry")
+    bundle.extractall(staging / "app", members=entries, filter="data")
+app = staging / "app"
+if not (app / "server.js").is_file() or not (app / ".next/static").is_dir():
+    raise SystemExit("Incomplete runtime bundle")
+if json.loads((app / "public/__portfolio_runtime.json").read_text()) != {"sha": sha}:
+    raise SystemExit("Incorrect runtime identity")
+PY
+if [[ ! -d "$rel" ]]; then mv -T "$stage/app" "$rel"; fi
+activate() {
+  ln -sfn "$1" "$base/current.next"
+  mv -Tf "$base/current.next" "$base/current"
+}
+activate "$rel"
+if systemctl restart portfolio-web.service; then
+  for _ in {1..12}; do
+    if curl --noproxy '*' -fsS --max-time 5 http://127.0.0.1:3088/__portfolio_runtime.json |
+        python3 -c 'import json,sys; sys.exit(json.load(sys.stdin).get("sha") != sys.argv[1])' "$sha" &&
+       curl --noproxy '*' -fsS --max-time 8 -o /dev/null http://127.0.0.1:3088/; then
+      [[ -z "$old" ]] || ln -sfn "$old" "$base/previous"
+      printf 'Portfolio runtime active at %s\n' "$sha"
+      # Keep the active and rollback releases plus the most recent candidates.
+      python3 - "$base" <<'PYGC'
+import re, shutil, sys
+from pathlib import Path
+base = Path(sys.argv[1])
+keep = {(base / name).resolve() for name in ("current", "previous")}
+managed = [item for item in (base / "releases").iterdir()
+           if re.fullmatch(r"[a-f0-9]{40}-[a-f0-9]{64}", item.name)
+           and not item.is_symlink() and item.is_dir()]
+for item in sorted(managed, key=lambda x: x.stat().st_mtime, reverse=True)[4:]:
+    if item.resolve() not in keep:
+        shutil.rmtree(item)
+PYGC
+      exit 0
+    fi
+    sleep 2
+  done
+fi
+if [[ -n "$old" ]]; then
+  activate "$old"
+  systemctl restart portfolio-web.service
+else
+  rm -f -- "$base/current"
+  systemctl stop portfolio-web.service
+fi
+exit 1

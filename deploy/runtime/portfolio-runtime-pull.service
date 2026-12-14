@@ -1,0 +1,15 @@
+[Unit]
+Description=Activate a verified portfolio code artifact
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/portfolio-runtime-pull
+TimeoutStartSec=180
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/portfolio-runtime
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

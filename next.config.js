@@ -1,10 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Static export only for production builds (./out). In dev we keep the normal
-  // server so the embedded Sanity Studio (/studio/*) keeps working locally.
-  output: process.env.NODE_ENV === "production" ? "export" : undefined,
+  output: "standalone",
   images: {
-    // Static export has no Node image optimizer, so serve images as-is.
+    // Keep using the optimized sizes served by the existing image providers.
     unoptimized: true,
     remotePatterns: [
       {

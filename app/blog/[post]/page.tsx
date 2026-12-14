@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { PostType } from "@/types";
-import { singlePostQuery, postPathsQuery } from "@/lib/sanity.query";
+import { singlePostQuery } from "@/lib/sanity.query";
 import { PortableText, toPlainText } from "@portabletext/react";
 import { CustomPortableText } from "../../components/shared/CustomPortableText";
 import { BiChevronRight, BiSolidTime, BiTime } from "react-icons/bi";
@@ -23,29 +23,15 @@ import { socialHandle } from "@/app/utils/socialHandle";
 import ReadingMode from "@/app/components/shared/ReadingMode";
 
 type Props = {
-  params: {
-    post: string;
-  };
+  params: Promise<{ post: string }>;
 };
 
 const fallbackImage: string =
   "/og.png";
 
-// Static export: only build the posts returned below; 404 anything else.
-export const dynamicParams = false;
-
-// Pre-build a static page for every published post at build time
-export async function generateStaticParams() {
-  const posts: { slug: string }[] = await sanityFetch({
-    query: postPathsQuery,
-    tags: ["Post"],
-  });
-  return posts.map((post) => ({ post: post.slug }));
-}
-
 // Dynamic metadata for SEO
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const slug = params.post;
+  const { post: slug } = await params;
   const post: PostType = await sanityFetch({
     query: singlePostQuery,
     tags: ["Post"],
@@ -98,7 +84,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function Post({ params }: Props) {
-  const slug = params.post;
+  const { post: slug } = await params;
   const post: PostType = await sanityFetch({
     query: singlePostQuery,
     tags: ["Post"],
@@ -242,7 +228,7 @@ export default async function Post({ params }: Props) {
               <h3 className="text-xl font-semibold tracking-tight mb-4">
                 Featured
               </h3>
-              <FeaturedPosts params={params.post} />
+              <FeaturedPosts params={slug} />
             </section>
           </aside>
         </Slide>

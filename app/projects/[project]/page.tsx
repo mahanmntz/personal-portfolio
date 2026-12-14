@@ -1,7 +1,8 @@
 import { sanityThumbnail } from "@/lib/sanity-thumbnail";
 import Image from "next/image";
 import { Metadata } from "next";
-import { singleProjectQuery, projectPathsQuery } from "@/lib/sanity.query";
+import { singleProjectQuery } from "@/lib/sanity.query";
+import { notFound } from "next/navigation";
 import type { ProjectType } from "@/types";
 import { PortableText } from "@portabletext/react";
 import { CustomPortableText } from "@/app/components/shared/CustomPortableText";
@@ -12,34 +13,22 @@ import { BiLinkExternal, BiLogoGithub } from "react-icons/bi";
 import StackIcons from "@/app/components/shared/StackIcons";
 
 type Props = {
-  params: {
-    project: string;
-  };
+  params: Promise<{ project: string }>;
 };
 
 const fallbackImage: string =
   "/og.png";
 
-// Static export: only build the projects returned below; 404 anything else.
-export const dynamicParams = false;
-
-// Pre-build a static page for every project at build time
-export async function generateStaticParams() {
-  const projects: { slug: string }[] = await sanityFetch({
-    query: projectPathsQuery,
-    tags: ["project"],
-  });
-  return projects.map((project) => ({ project: project.slug }));
-}
-
 // Dynamic metadata for SEO
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const slug = params.project;
+  const { project: slug } = await params;
   const project: ProjectType = await sanityFetch({
     query: singleProjectQuery,
     tags: ["project"],
     qParams: { slug },
   });
+
+  if (!project) notFound();
 
   return {
     title: `${project.name} | Project`,
@@ -57,12 +46,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function Project({ params }: Props) {
-  const slug = params.project;
+  const { project: slug } = await params;
   const project: ProjectType = await sanityFetch({
     query: singleProjectQuery,
     tags: ["project"],
     qParams: { slug },
   });
+
+  if (!project) notFound();
 
   return (
     <main className="max-w-6xl mx-auto lg:px-16 px-8">

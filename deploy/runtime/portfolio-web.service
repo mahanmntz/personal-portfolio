@@ -1,0 +1,28 @@
+[Unit]
+Description=Portfolio standalone web server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/srv/portfolio-runtime/current
+Environment=PORT=3088 HOSTNAME=127.0.0.1 NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+Environment=NODE_OPTIONS=--max-old-space-size=256
+ExecStart=/opt/portfolio-node/bin/node server.js
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=10
+MemoryHigh=300M
+MemoryMax=380M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target
