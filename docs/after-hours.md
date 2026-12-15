@@ -62,3 +62,7 @@ even if Spotify's preview is unavailable. A manual cover takes precedence.
 The site never renders an embed or sends a Spotify API request for each page view.
 This is a curated list: a profile URL alone does not import every playlist.
 Private playlists and account authorization are not required or collected.
+
+Film search tries Wikipedia and the Apple movie catalog when TMDB has no
+usable match. Wikipedia thumbnails link back to the article. Check the source’s
+image rights before publishing, especially for non-free posters.

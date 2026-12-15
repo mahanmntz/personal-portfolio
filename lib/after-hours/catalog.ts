@@ -1,6 +1,6 @@
 export const catalogKinds = ["film", "series", "book"] as const;
 export type CatalogKind = (typeof catalogKinds)[number];
-export type CatalogProvider = "tmdb" | "itunes" | "tvmaze" | "open-library";
+export type CatalogProvider = "tmdb" | "wikipedia" | "itunes" | "tvmaze" | "open-library";
 export type CatalogMatch = {
   kind: CatalogKind;
   provider: CatalogProvider;
@@ -14,6 +14,7 @@ export type CatalogMatch = {
 export const catalogProviders: Record<CatalogProvider, string> = {
   tmdb: "TMDB",
   itunes: "Apple",
+  wikipedia: "Wikipedia",
   tvmaze: "TVmaze",
   "open-library": "Open Library",
 };
@@ -38,6 +39,7 @@ export function catalogArtwork(provider: CatalogProvider, value: unknown): strin
   return allowedUrl(value, (host) => {
     switch (provider) {
       case "itunes": return host.endsWith(".mzstatic.com");
+      case "wikipedia": return host === "upload.wikimedia.org" || host === "thumb.wikimedia.org";
       case "tvmaze": return host === "static.tvmaze.com";
       case "open-library": return host === "covers.openlibrary.org";
       case "tmdb": return host === "image.tmdb.org";
@@ -50,6 +52,7 @@ export function catalogSource(provider: CatalogProvider, value: unknown): string
   return allowedUrl(value, (host) => {
     switch (provider) {
       case "itunes": return host === "itunes.apple.com" || host === "tv.apple.com";
+      case "wikipedia": return host === "en.wikipedia.org";
       case "tvmaze": return host === "www.tvmaze.com";
       case "open-library": return host === "openlibrary.org";
       case "tmdb": return host === "www.themoviedb.org";

@@ -71,6 +71,27 @@ async function appleMovies(title: string) {
   });
 }
 
+async function wikipediaFilms(title: string) {
+  const url = new URL("https://en.wikipedia.org/w/api.php");
+  url.search = new URLSearchParams({
+    action: "query", generator: "search", gsrsearch: "intitle:" + title,
+    gsrnamespace: "0", gsrlimit: String(LIMIT), prop: "pageimages|description",
+    pithumbsize: "320", pilicense: "any", formatversion: "2", format: "json",
+  }).toString();
+  const response = item(await get(url, { "User-Agent": "MahanPortfolioCatalog/1.0 (https://mahanmontazeri.ir)" }));
+  if (response.error) throw new Error("Wikipedia lookup unavailable");
+  return array(item(response.query).pages).slice(0, LIMIT).flatMap((result) => {
+    const row = item(result);
+    const description = strings(row.description);
+    const id = numberId(row.pageid);
+    const name = strings(row.title).replace(/ \(\d{4} film\)$| \(film\)$/i, "");
+    // Separate films from soundtracks, franchises, lists and similarly named TV episodes.
+    if (!/^\d{4}\s+[^.]{0,70}\bfilm(?:$|\s+(?:by|directed|starring|based))/i.test(description)) return [];
+    return make("film", "wikipedia", id, name, "https://en.wikipedia.org/?curid=" + id,
+      item(row.thumbnail).source, description);
+  });
+}
+
 async function television(title: string) {
   const url = new URL("https://api.tvmaze.com/search/shows");
   url.searchParams.set("q", title);
@@ -102,8 +123,17 @@ async function lookup(kind: CatalogKind, title: string) {
   const token = process.env.TMDB_READ_ACCESS_TOKEN?.trim();
   const primary = token ? await tmdb(kind, title, token).catch(() => []) : [];
   if (primary.some((result) => result.artworkUrl)) return primary;
+  if (kind === "film") {
+    const sources = await Promise.allSettled([wikipediaFilms(title), appleMovies(title)]);
+    const results = sources.flatMap((source) => source.status === "fulfilled" ? source.value : []);
+    if (!results.length && !primary.length && sources.every((source) => source.status === "rejected")) {
+      throw new Error("Film catalogs unavailable");
+    }
+    // Prefer a result with artwork, then keep the provider's own relevance order.
+    return [...results, ...primary].sort((a, b) => Number(!!b.artworkUrl) - Number(!!a.artworkUrl));
+  }
   try {
-    const fallback = await (kind === "film" ? appleMovies(title) : television(title));
+    const fallback = await (television(title));
     return fallback.length ? fallback : primary;
   } catch (error) {
     if (primary.length) return primary;
