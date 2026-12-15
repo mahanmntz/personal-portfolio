@@ -26,10 +26,8 @@ export default function Footer() {
                 <span className={styles.mark} aria-hidden="true" />
                 Mahan Montazeri
               </Link>
-              <p>Code, notes, and life outside the editor.</p>
             </div>
             <nav aria-label="Footer navigation" className={styles.group}>
-              <p>Explore</p>
               <ul>
                 {navLinks.filter(({ href }) => href !== "/").map(({ title, href }) => (
                   <li key={href}><Link href={href} prefetch={false}>{title}</Link></li>
@@ -37,7 +35,6 @@ export default function Footer() {
               </ul>
             </nav>
             <nav aria-label="Social profiles" className={styles.group}>
-              <p>Elsewhere</p>
               <ul>
                 {elsewhere.map(({ title, href }) => (
                   <li key={href}>
