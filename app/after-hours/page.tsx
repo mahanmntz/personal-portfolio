@@ -50,11 +50,13 @@ type AfterHoursData = {
   entries: ShelfEntry[];
 };
 
-const shelves = [
+type ShelfDefinition = { id: string; title: string; caption: string; Icon: typeof HiOutlineCamera; kinds: ShelfKind[]; tone: string };
+
+const shelves: ShelfDefinition[] = [
   { id: "on-repeat", title: "On Repeat", caption: "Playlists", Icon: HiOutlineMusicalNote, kinds: ["playlist"], tone: "vinyl" },
   { id: "watchlist", title: "Watchlist", caption: "Films & series", Icon: HiOutlineFilm, kinds: ["film", "series"], tone: "film" },
   { id: "bookshelf", title: "Bookshelf", caption: "Books", Icon: HiOutlineBookOpen, kinds: ["book"], tone: "paper" },
-] satisfies { id: string; title: string; caption: string; Icon: typeof HiOutlineCamera; kinds: ShelfKind[]; tone: string }[];
+];
 
 const kindLabels: Record<ShelfKind, string> = { playlist: "Playlist", film: "Film", series: "Series", book: "Book" };
 
@@ -91,7 +93,7 @@ function trustedLink(value?: string): string | undefined {
   }
 }
 
-function Shelf({ shelf, entries }: { shelf: (typeof shelves)[number]; entries: ShelfEntry[] }) {
+function Shelf({ shelf, entries }: { shelf: ShelfDefinition; entries: ShelfEntry[] }) {
   return (
     <section id={shelf.id} aria-labelledby={`${shelf.id}-title`} className={styles.shelf} data-tone={shelf.tone}>
       <header className={styles.shelfTop}>
