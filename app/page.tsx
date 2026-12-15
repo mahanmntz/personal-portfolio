@@ -1,5 +1,5 @@
-import { profileQuery } from "@/lib/sanity.query";
-import type { ProfileType } from "@/types";
+import { homeQuery } from "@/lib/sanity.query";
+import type { ProfileType, JobType, ProjectType } from "@/types";
 import HeroSvg from "./assets/icons/HeroSvg";
 import Job from "./components/pages/Job";
 import FeaturedProjects from "./components/pages/FeaturedProjects";
@@ -11,9 +11,13 @@ import { sanityFetch } from "@/lib/sanity.client";
 import ContributionGraph from "./components/pages/GithubCalendarComponent";
 
 export default async function Home() {
-  const profile: ProfileType = await sanityFetch({
-    query: profileQuery,
-    tags: ["profile"],
+  const { profile, projects, jobs } = await sanityFetch<{
+    profile: Pick<ProfileType, "_id" | "headline" | "shortBio"> | null;
+    projects: ProjectType[];
+    jobs: JobType[];
+  }>({
+    query: homeQuery,
+    tags: ["profile", "project", "job"],
   });
 
   return (
@@ -37,8 +41,8 @@ export default async function Home() {
         </Slide>
       </section>
       <ContributionGraph />
-      <FeaturedProjects />
-      <Job />
+      <FeaturedProjects projects={projects} />
+      <Job jobs={jobs} />
       <TechStack />
       <Slide delay={0.2}>
         <NextPage

@@ -111,3 +111,10 @@ export const quotesQuery = groq`*[_type == "quote"] | order(_createdAt desc){
   lyric,
   artist,
 }`;
+
+// One direct request for the home render; no CDN or cross-request cache.
+export const homeQuery = groq`{
+  "profile": *[_type == "profile"][0]{ _id, headline, shortBio },
+  "projects": (${projectsQuery})[0...6],
+  "jobs": ${jobQuery}
+}`;

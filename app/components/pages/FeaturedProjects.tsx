@@ -1,21 +1,14 @@
 import { sanityThumbnail } from "@/lib/sanity-thumbnail";
 import Image from "next/image";
 import Link from "next/link";
-import { projectsQuery } from "@/lib/sanity.query";
 import type { ProjectType } from "@/types";
 import { Slide } from "../../animation/Slide";
-import { sanityFetch } from "@/lib/sanity.client";
 import EmptyState from "../shared/EmptyState";
 import { HiArrowRight } from "react-icons/hi";
 import ScrambleText from "../../animation/ScrambleText";
 import StackIcons from "../shared/StackIcons";
 
-export default async function FeaturedProjects() {
-  const projects: ProjectType[] = await sanityFetch({
-    query: projectsQuery,
-    tags: ["project"],
-  });
-
+export default function FeaturedProjects({ projects }: { projects: ProjectType[] }) {
   return (
     <section className="mt-20 md:mt-28">
       <Slide delay={0.16}>
@@ -38,7 +31,7 @@ export default async function FeaturedProjects() {
       {projects.length > 0 ? (
         <Slide delay={0.18}>
           <div className="grid xl:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-5">
-            {projects.slice(0, 6).map((project) => (
+            {projects.map((project) => (
               <Link
                 href={`/projects/${project.slug}`}
                 key={project._id}
