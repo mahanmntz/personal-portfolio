@@ -177,7 +177,12 @@ h4 {
 
 /* Loading UI only renders while its route or graph is pending. */
 .portfolio-splash-mark {
-  box-shadow: 0 8px 30px -16px rgb(139 92 246 / 55%);
+  position: relative;
+  width: 4.5rem;
+  aspect-ratio: 503 / 439;
+  /* Use the exact artwork from the navbar, preserving its aspect ratio. */
+  mask: url("/logo.png") center / contain no-repeat;
+  background: currentColor;
 }
 
 .git-graph-sweep {
@@ -189,8 +194,16 @@ h4 {
     animation: portfolio-entrance 300ms ease-out both;
   }
 
-  .portfolio-splash-track > span {
-    animation: portfolio-splash-progress 1.3s ease-in-out infinite;
+  .portfolio-splash-mark {
+    background: color-mix(in srgb, currentColor 46%, transparent);
+  }
+
+  .portfolio-splash-mark::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(108deg, transparent 15%, currentColor 50%, transparent 85%);
+    animation: portfolio-logo-reveal 1.65s ease-in-out infinite;
   }
 
   .git-graph-sweep {
@@ -198,9 +211,9 @@ h4 {
   }
 }
 
-@keyframes portfolio-splash-progress {
+@keyframes portfolio-logo-reveal {
   0% { transform: translateX(-100%); }
-  100% { transform: translateX(200%); }
+  80%, 100% { transform: translateX(100%); }
 }
 
 @keyframes git-graph-progress {
