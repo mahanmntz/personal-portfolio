@@ -23,6 +23,22 @@ cover, credit, note and HTTPS link. Publish to add it. A smaller display order
 comes first; unranked picks appear newest first. The website loads no media
 embeds: links open on demand.
 
+For films, series and books: type the title, press **Find a poster / Find a
+cover**, then select the exact match by year, author or platform. The result
+stores the catalog's source and image links with the draft. Nothing is visible
+publicly until **Publish**. Use **Clear** to remove the catalog match, or
+upload a **Cover image** to override the image. A manual credit or external
+link also overrides the corresponding catalog value. Search failure never blocks
+manual edits.
+
+The no-key sources are Apple Search for films, TVmaze for series and Open
+Library for books. To prefer TMDB for films and series, set
+`TMDB_READ_ACCESS_TOKEN` in the site runtime only (never `NEXT_PUBLIC_*`);
+if it is missing or cannot return artwork, the no-key sources are used.
+The catalog is only contacted on editor request, not when visitors open After
+Hours. The site links back to providers and does not download their covers into
+the Sanity asset store.
+
 ## Replace or hide the samples
 
 The three AI-generated sample frames and sample picks are clearly labelled on

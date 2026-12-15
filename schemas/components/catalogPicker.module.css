@@ -1,0 +1,18 @@
+.poster,
+.placeholder {
+  display: block;
+  flex: 0 0 40px;
+  inline-size: 40px;
+  block-size: 60px;
+  border-radius: 4px;
+  background: currentColor;
+}
+
+.poster {
+  background: transparent;
+  object-fit: contain;
+}
+
+.placeholder {
+  opacity: 0.08;
+}

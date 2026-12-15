@@ -1,5 +1,6 @@
 import { HiOutlineCollection } from "react-icons/hi";
 import { defineField, defineType } from "sanity";
+import CatalogPicker from "./components/CatalogPicker";
 
 export const afterHoursKinds = [
   { title: "Playlist", value: "playlist" },
@@ -24,13 +25,28 @@ export default defineType({
       validation: (rule) => rule.required().max(100),
     }),
     defineField({
+      name: "catalogMatch", title: "Find artwork by title", type: "object",
+      description: "Choose an exact match. A manually uploaded cover, credit or link overrides catalog values.",
+      hidden: ({ document }) => !document?.kind || document.kind === "playlist",
+      components: { input: CatalogPicker },
+      fields: [
+        defineField({ name: "kind", type: "string" }),
+        defineField({ name: "provider", type: "string" }),
+        defineField({ name: "id", type: "string" }),
+        defineField({ name: "title", type: "string" }),
+        defineField({ name: "artworkUrl", type: "url" }),
+        defineField({ name: "sourceUrl", type: "url" }),
+        defineField({ name: "metadata", type: "string" }),
+      ],
+    }),
+    defineField({
       name: "detail", title: "Credit or short detail", type: "string",
       description: "For example: artist, director, author, platform, or year.",
       validation: (rule) => rule.max(100),
     }),
     defineField({
       name: "cover", title: "Cover image", type: "image",
-      description: "Optional. Only upload images you have permission to publish.",
+      description: "Optional manual override. Only upload images you have permission to publish.",
       options: { accept: "image/jpeg,image/png,image/webp,image/avif" },
     }),
     defineField({
