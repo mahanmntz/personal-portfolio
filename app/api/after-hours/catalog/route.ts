@@ -141,7 +141,7 @@ async function lookup(kind: CatalogKind, title: string) {
   }
 }
 
-export async function POST(request: NextRequest) {
+export async function GET(request: NextRequest) {
   if (request.headers.get("sec-fetch-site") === "cross-site") {
     return NextResponse.json({ error: "Cross-site lookup is not allowed." }, { status: 403 });
   }

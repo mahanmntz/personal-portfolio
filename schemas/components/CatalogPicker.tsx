@@ -38,7 +38,6 @@ export default function CatalogPicker({ value, onChange, readOnly, id }: ObjectI
     try {
       const queryString = new URLSearchParams({ q: query, kind }).toString();
       const response = await fetch("/api/after-hours/catalog?" + queryString, {
-        method: "POST",
         signal: request.signal,
       });
       if (!response.ok) throw new Error("Lookup failed");
