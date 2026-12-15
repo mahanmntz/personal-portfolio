@@ -5,6 +5,7 @@ import { urlFor } from "@/lib/sanity.image";
 import type { ShelfEntry } from "./photo";
 import { watchHref, watchPage, watchState, watchStates, type WatchView } from "./watchlist";
 import styles from "./watchlist.module.css";
+import SectionHeading from "./SectionHeading";
 
 function https(value?: string) {
   try {
@@ -61,13 +62,8 @@ export default function Watchlist({ entries, view }: { entries: ShelfEntry[]; vi
   const filters = [{ title: "All", value: "all" as const }, ...watchStates];
   return (
     <section id="watchlist" aria-labelledby="watchlist-title" className={styles.section}>
-      <header className={styles.header}>
-        <div>
-          <p className={styles.kicker}><HiOutlineFilm aria-hidden="true" /> SCREEN LOG</p>
-          <h2 id="watchlist-title">Watchlist</h2>
-        </div>
-        <span className={styles.count}>{total} {total === 1 ? "title" : "titles"}</span>
-      </header>
+      <SectionHeading id="watchlist" title="Watchlist" label="03 / Screen log" Icon={HiOutlineFilm}
+        aside={<span>{total} {total === 1 ? "title" : "titles"}</span>} />
       <nav className={styles.toolbar} aria-label="Watchlist status">
         {filters.map(({ value, title }) => (
           <Link key={value} href={watchHref(value)} prefetch={false}

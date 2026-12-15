@@ -29,7 +29,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: clamp(1.25rem, 4vw, 2rem);
-  padding: clamp(1.35rem, 5vw, 3rem);
+  padding: clamp(1.2rem, 4.6vw, 2.6rem);
   background: radial-gradient(ellipse at 97% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%), var(--paper);
 }
 
@@ -46,7 +46,7 @@
   box-shadow: 0 0 0 3rem color-mix(in srgb, var(--accent) 4%, transparent), 0 0 0 6rem color-mix(in srgb, var(--accent) 2%, transparent);
 }
 
-.eyebrow, .sectionLine > span, .viewerTop > span {
+.eyebrow, .viewerTop > span {
   display: flex;
   gap: .6em;
   align-items: center;
@@ -64,7 +64,7 @@
 }
 
 .heading h1 {
-  font-size: clamp(2.8rem, 8vw, 6.8rem);
+  font-size: clamp(2.5rem, 6.6vw, 5.25rem);
   font-weight: 700;
   line-height: .98;
   letter-spacing: -.073em;
@@ -74,26 +74,6 @@
 .heading h1 > span { color: var(--accent); }
 .heading p { color: var(--soft); font-size: clamp(.9rem, 2vw, 1.125rem); }
 .gallery { margin-top: clamp(1.65rem, 3vw, 2.75rem); scroll-margin-top: 1.25rem; }
-
-.sectionLine {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 1rem;
-  margin-bottom: 1.125rem;
-}
-
-.sectionLine h2 {
-  display: flex;
-  align-items: center;
-  gap: .5em;
-  font-size: 1.35rem;
-  font-weight: 650;
-}
-
-.sectionLine h2 svg { color: var(--accent); }
-.sectionLine > span { color: var(--soft); }
 
 .grid {
   display: grid;
@@ -198,20 +178,6 @@
 }
 
 
-.issue {
-  display: none;
-  position: absolute;
-  top: 50%;
-  right: clamp(2rem, 7vw, 6rem);
-  transform: translateY(-50%);
-  color: var(--accent);
-  text-align: right;
-  font-family: var(--gitlabmono), monospace;
-}
-.issue > span { display: block; font-size: .64rem; letter-spacing: .19em; }
-.issue strong { font-size: clamp(1.35rem, 3vw, 2.35rem); font-weight: 500; }
-.issue strong span { opacity: .53; }
-
 .jumps {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -226,11 +192,11 @@
   padding: .55rem .65rem;
   border: 1px solid var(--line);
   border-radius: .7rem;
-  background: var(--paper);
+  background: transparent;
   font-size: .8rem;
   font-weight: 600;
 }
-.jumps a:hover { border-color: var(--accent); }
+.jumps a:hover { border-color: var(--accent); background: var(--paper); }
 .jumps a:focus-visible, .empty a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
@@ -238,7 +204,7 @@
 .jumps a svg:first-child { width: 1rem; flex: none; color: var(--accent); }
 .jumps a svg:last-child { width: .72rem; flex: none; margin-left: auto; color: var(--soft); }
 
-.shelves { display: grid; gap: clamp(2.5rem, 6vw, 5rem); margin-top: clamp(3rem, 7vw, 6rem); }
+.shelves { display: grid; gap: clamp(2rem, 5vw, 3.75rem); margin-top: clamp(2rem, 5vw, 3.75rem); }
 
 .diaryPlaceholder { margin-top: 2rem; color: var(--soft); font-size: .82rem; }
 .diaryPlaceholder > div {
@@ -255,6 +221,3 @@
   .jumps a { padding-inline: .85rem; }
 }
 
-@media (min-width: 850px) {
-  .issue { display: block; }
-}

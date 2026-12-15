@@ -13,6 +13,8 @@ import type { GalleryPhoto, ShelfEntry } from "./photo";
 import styles from "./gallery.module.css";
 import { MediaShelf, type ShelfDefinition } from "./MediaShelf";
 import Watchlist from "./Watchlist";
+import SectionHeading from "./SectionHeading";
+import RestoreSection from "./RestoreSection";
 import { parseWatchView, type WatchView } from "./watchlist";
 import { spotifyUrl } from "./spotify/links";
 
@@ -57,9 +59,9 @@ type AfterHoursData = {
 };
 
 const shelves: ShelfDefinition[] = [
-  { id: "on-repeat", title: "On Repeat", caption: "Playlists", Icon: HiOutlineMusicalNote, kinds: ["playlist"], tone: "vinyl" },
-  { id: "watchlist", title: "Watchlist", caption: "Films & series", Icon: HiOutlineFilm, kinds: ["film", "series"], tone: "film" },
-  { id: "bookshelf", title: "Bookshelf", caption: "Books", Icon: HiOutlineBookOpen, kinds: ["book"], tone: "paper" },
+  { id: "on-repeat", title: "On Repeat", caption: "02 / Music", Icon: HiOutlineMusicalNote, kinds: ["playlist"], tone: "vinyl" },
+  { id: "watchlist", title: "Watchlist", caption: "03 / Screen log", Icon: HiOutlineFilm, kinds: ["film", "series"], tone: "film" },
+  { id: "bookshelf", title: "Bookshelf", caption: "04 / Reading", Icon: HiOutlineBookOpen, kinds: ["book"], tone: "paper" },
 ];
 
 function toPhoto(doc: GalleryDocument): GalleryPhoto | null {
@@ -104,14 +106,11 @@ async function AfterHoursContent({ view }: { view: WatchView }) {
 
   return (
     <>
+      <RestoreSection />
       <section id="gallery" className={styles.gallery} aria-labelledby="gallery-title">
-        <div className={styles.sectionLine}>
-          <h2 id="gallery-title"><HiOutlineCamera aria-hidden="true" /> Gallery</h2>
-          <span>
-            {String(photos.length).padStart(2, "0")} {photos.length === 1 ? "FRAME" : "FRAMES"}
-            {showingSamples && " · SAMPLE"}
-          </span>
-        </div>
+        <SectionHeading id="gallery" title="Gallery" label="01 / Photos" Icon={HiOutlineCamera}
+          aside={<span>{String(photos.length).padStart(2, "0")} {photos.length === 1 ? "frame" : "frames"}
+            {showingSamples && " · Sample"}</span>} />
         {photos.length ? <PhotoGallery photos={photos} /> : (
           <div className={styles.empty}>
             <div className={styles.focusFrame} aria-hidden="true"><i /><i /><i /><i /><HiOutlineCamera /></div>
@@ -152,7 +151,7 @@ export default async function AfterHours({ searchParams }: { searchParams: Promi
         <div className={styles.eyebrow}><span /> The personal index</div>
         <h1>After Hours<span>.</span></h1>
         <p>Life outside the editor. The things I see, listen to, watch and read.</p>
-        <div className={styles.issue} aria-hidden="true"><span>OFFLINE NOTES</span><strong>01<span> / </span>04</strong></div>
+
       </header>
       <nav aria-label="After Hours sections" className={styles.jumps}>
         <a href="#gallery"><HiOutlineCamera aria-hidden="true" /> Gallery <HiArrowDown aria-hidden="true" /></a>

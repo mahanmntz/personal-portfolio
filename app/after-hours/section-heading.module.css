@@ -1,0 +1,29 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: .45rem 1rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: .85rem;
+  padding-bottom: .65rem;
+}
+
+.header h2 {
+  margin-top: .19rem;
+  font-size: clamp(1.55rem, 3vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -.045em;
+}
+
+.kicker, .aside > span {
+  color: var(--soft);
+  font: 650 .65rem/1.45 var(--gitlabmono, monospace);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.kicker { display: flex; align-items: center; gap: .42rem; }
+.kicker svg { width: .94rem; height: .94rem; color: var(--accent); }
+.aside { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }

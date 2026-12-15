@@ -1,35 +1,36 @@
 import type { IconType } from "react-icons";
-import { HiArrowUpRight, HiOutlineBookOpen, HiOutlineFilm, HiOutlineMusicalNote, HiOutlineTv } from "react-icons/hi2";
+import { HiArrowUpRight, HiOutlineBookOpen, HiOutlineMusicalNote } from "react-icons/hi2";
 import { FaSpotify } from "react-icons/fa";
 import { catalogProviders, pickCatalogMatch } from "@/lib/after-hours/catalog";
 import { urlFor } from "@/lib/sanity.image";
 import type { ShelfEntry, ShelfKind } from "./photo";
+import SectionHeading from "./SectionHeading";
 import { spotifyArtwork, spotifyUrl } from "./spotify/links";
 import styles from "./media.module.css";
 
 export type ShelfDefinition = { id: string; title: string; caption: string; Icon: IconType; kinds: ShelfKind[]; tone: string };
 
-const labels: Record<ShelfKind, string> = { playlist: "Playlist", film: "Film", series: "Series", book: "Book" };
-const icons = { playlist: HiOutlineMusicalNote, film: HiOutlineFilm, series: HiOutlineTv, book: HiOutlineBookOpen };
 function httpsUrl(value?: string) {
   try {
     const url = new URL(value ?? "");
-    if (url.protocol === "https:" && !url.port && !url.username && !url.password) return url;
+    if (url.protocol === "https:" && !url.port && !url.username && !url.password) return url.href;
   } catch { /* Invalid CMS value */ }
 }
 
-function MediaCard({ entry, index }: { entry: ShelfEntry; index: number }) {
+function MediaCard({ entry }: { entry: ShelfEntry }) {
   const matched = pickCatalogMatch(entry.catalogMatch, entry.kind);
   const isPlaylist = entry.kind === "playlist";
   const spotify = isPlaylist ? spotifyUrl(entry.link, "playlist") : undefined;
   const preview = spotify && spotifyUrl(entry.spotifyMatch?.sourceUrl, "playlist") === spotify
     ? entry.spotifyMatch : undefined;
   const cover = entry.cover && /^image-[a-f0-9]+-\d+x\d+-[a-z0-9]+$/i.test(entry.cover)
-    ? urlFor(entry.cover).width(480).quality(77).url()
+    ? urlFor(entry.cover).width(400).quality(76).url()
     : matched?.artworkUrl ?? spotifyArtwork(preview?.artworkUrl) ?? entry.sampleArtwork;
-  const external = spotify || httpsUrl(entry.link)?.href || httpsUrl(matched?.sourceUrl)?.href;
-  const Icon = icons[entry.kind];
+  const external = spotify || httpsUrl(entry.link) || matched?.sourceUrl;
+  const Icon = isPlaylist ? HiOutlineMusicalNote : HiOutlineBookOpen;
   const title = preview?.title || entry.title;
+  const credit = entry.detail || matched?.metadata;
+  const label = credit || (isPlaylist ? "Playlist" : "Book");
 
   return (
     <li className={styles.card} data-kind={entry.kind}>
@@ -37,21 +38,20 @@ function MediaCard({ entry, index }: { entry: ShelfEntry; index: number }) {
         <span className={styles.artIcon} aria-hidden="true"><Icon /></span>
         {cover && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={cover} alt="" width={480} height={isPlaylist ? 480 : 720} loading="lazy" decoding="async"
+          <img src={cover} alt="" width={400} height={isPlaylist ? 400 : 560} loading="lazy" decoding="async"
             referrerPolicy="no-referrer" />
         )}
-        <span className={styles.tag}>{entry.sample ? "Sample" : labels[entry.kind]}</span>
+        {entry.sample && <span className={styles.tag}>Sample</span>}
       </div>
-      <div className={styles.cardCopy}>
-        <p className={styles.cardIndex}>{String(index + 1).padStart(2, "0")} / {spotify ? "Spotify" : labels[entry.kind]}</p>
-        <h4>{external
+      <div className={styles.copy}>
+        <h3>{external
           ? <a href={external} target="_blank" rel="noopener noreferrer">{title}<HiArrowUpRight aria-hidden="true" /></a>
-          : title}</h4>
-        {(entry.detail || matched?.metadata) && <p className={styles.credit}>{entry.detail || matched?.metadata}</p>}
+          : title}</h3>
+        <p>{label}</p>
         {entry.note && <p className={styles.note}>{entry.note}</p>}
-        {!!matched && catalogProviders[matched.provider] && httpsUrl(matched.sourceUrl) && (
-          <a href={httpsUrl(matched.sourceUrl)?.href} className={styles.source} target="_blank" rel="noopener noreferrer">
-            {matched.provider === "tmdb" ? "Metadata from TMDB" : catalogProviders[matched.provider]} <HiArrowUpRight aria-hidden="true" />
+        {matched?.sourceUrl && matched.sourceUrl !== external && (
+          <a href={matched.sourceUrl} className={styles.source} target="_blank" rel="noopener noreferrer">
+            {catalogProviders[matched.provider]} <HiArrowUpRight aria-hidden="true" />
           </a>
         )}
       </div>
@@ -62,40 +62,20 @@ function MediaCard({ entry, index }: { entry: ShelfEntry; index: number }) {
 export function MediaShelf({ shelf, entries, spotifyProfile }: {
   shelf: ShelfDefinition; entries: ShelfEntry[]; spotifyProfile?: string;
 }) {
-  const intro = shelf.tone === "vinyl" ? "Playlists for whatever the day sounds like."
-    : shelf.tone === "film" ? "Films and series worth making time for."
-      : "Books worth coming back to.";
-
+  const isPlaylist = shelf.tone === "vinyl";
   return (
     <section id={shelf.id} aria-labelledby={`${shelf.id}-title`} className={styles.shelf} data-tone={shelf.tone}>
-      <header className={styles.header}>
-        <div className={styles.intro}>
-          <p className={styles.kicker}><shelf.Icon aria-hidden="true" /> {shelf.caption}</p>
-          <h2 id={`${shelf.id}-title`}>{shelf.title}</h2>
-          <p className={styles.description}>{intro}</p>
-        </div>
-        {spotifyProfile && <a href={spotifyProfile} className={styles.spotify} target="_blank" rel="noopener noreferrer">
-          <FaSpotify aria-hidden="true" /> Spotify profile <HiArrowUpRight aria-hidden="true" />
-        </a>}
-      </header>
-      {entries.length ? <div className={styles.collections} data-split={shelf.tone === "film" &&
-        entries.some((item) => item.kind === "film") && entries.some((item) => item.kind === "series" )}>
-        {shelf.kinds.map((kind) => {
-        const picks = entries.filter((entry) => entry.kind === kind);
-        if (!picks.length) return null;
-        return (
-          <div key={kind} className={styles.collection}>
-            <h3 className={styles.collectionLabel}>{kind === "film" ? "Films" : kind === "series" ? "Series" :
-              kind === "book" ? "Books" : "Playlists"} <span>{String(picks.length).padStart(2, "0")}</span></h3>
-            <ul className={styles.grid} data-single={picks.length === 1}>
-              {picks.map((entry, i) => <MediaCard key={entry.id} entry={entry} index={i} />)}
-            </ul>
-          </div>
-        );
-      })}</div> : <p className={styles.empty}>{spotifyProfile ? "Find my public playlists on Spotify." : "Nothing here yet."}</p>}
-      {entries.some((item) => pickCatalogMatch(item.catalogMatch, item.kind)?.provider === "tmdb") && (
-        <p className={styles.attribution}>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
-      )}
+      <SectionHeading id={shelf.id} title={shelf.title} label={shelf.caption} Icon={shelf.Icon} aside={
+        <>
+          <span>{entries.length} {isPlaylist ? (entries.length === 1 ? "playlist" : "playlists") : (entries.length === 1 ? "book" : "books")}</span>
+          {spotifyProfile && <a href={spotifyProfile} className={styles.spotify} target="_blank" rel="noopener noreferrer">
+            <FaSpotify aria-hidden="true" /> Spotify profile <HiArrowUpRight aria-hidden="true" />
+          </a>}
+        </>
+      } />
+      {entries.length ? <ul className={styles.grid}>
+        {entries.map((entry) => <MediaCard key={entry.id} entry={entry} />)}
+      </ul> : <p className={styles.empty}>{spotifyProfile ? "Find my public playlists on Spotify." : "Nothing here yet."}</p>}
     </section>
   );
 }
