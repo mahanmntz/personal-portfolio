@@ -42,7 +42,7 @@ function ScreenTile({ entry }: { entry: ShelfEntry }) {
         )}
         {pill && <span className={styles.badge} data-state={status}>{pill}</span>}
       </span>
-      <span className={styles.title} title={entry.title}>{entry.title}
+      <span className={styles.title}><span className={styles.titleText} title={entry.title}>{entry.title}</span>
         {href && <HiArrowUpRight aria-hidden="true" />}
       </span>
       <span className={styles.meta}>{label}</span>

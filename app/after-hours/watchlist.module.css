@@ -108,6 +108,7 @@
   margin-top: .14rem;
   overflow-wrap: anywhere;
 }
+.titleText { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .title svg { width: .68em; height: .68em; color: var(--accent); flex: none; }
 .meta { color: var(--soft); font-size: .62rem; line-height: 1.2; overflow-wrap: anywhere; }
 .section a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: .4rem; }
