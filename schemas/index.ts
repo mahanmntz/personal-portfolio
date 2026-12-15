@@ -4,6 +4,7 @@ import project from "./project";
 import post from "./post";
 import author from "./author";
 import quote from "./quote";
+import galleryPhoto from "./galleryPhoto";
 import { youtube } from "./youtube";
 import { table } from "./table";
 import blockContent from "./blockContent";
@@ -16,6 +17,7 @@ export const schemaTypes = [
   post,
   author,
   quote,
+  galleryPhoto,
 
   // Reference types
   blockContent,

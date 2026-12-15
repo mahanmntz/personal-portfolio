@@ -3,6 +3,7 @@ import {
   HiBookmarkAlt,
   HiHome,
   HiMusicNote,
+  HiOutlineCamera,
   HiUser,
 } from "react-icons/hi";
 import type { IconType } from "react-icons";
@@ -21,4 +22,5 @@ export const navLinks: NavLink[] = [
   { title: "Projects", href: "/projects", icon: HiBeaker },
   { title: "Blog", href: "/blog", icon: HiBookmarkAlt },
   { title: "Quotes", href: "/quotes", icon: HiMusicNote },
+  { title: "After Hours", href: "/after-hours", icon: HiOutlineCamera },
 ];

@@ -18,6 +18,7 @@ export default function SwipeNavigation() {
     let fired = false;
 
     const startsInScrollableX = (target: EventTarget | null) => {
+      if (target instanceof Element && target.closest("dialog[open]")) return true;
       let el = target as HTMLElement | null;
       while (el && el !== document.body) {
         const style = window.getComputedStyle(el);

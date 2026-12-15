@@ -21,6 +21,7 @@ export default function NavLinks() {
           <li key={link.href}>
             <Link
               href={link.href}
+              aria-current={isActive(link.href) ? "page" : undefined}
               className={`relative font-incognito text-base px-3.5 py-1.5 rounded-full duration-300 ${
                 isActive(link.href)
                   ? "dark:text-white text-zinc-900"
