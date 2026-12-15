@@ -1,0 +1,42 @@
+.shell {
+  display: grid;
+  place-items: center;
+  min-height: min(58svh, 32rem);
+  padding: 1.5rem;
+}
+
+.status {
+  display: grid;
+  justify-items: center;
+  gap: 1.15rem;
+  color: #27272a;
+  text-align: center;
+}
+
+.badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 7.5rem;
+  aspect-ratio: 1;
+  border: 1px solid rgb(109 40 217 / 15%);
+  border-radius: 2rem;
+  background: radial-gradient(ellipse at 30% 5%, rgb(167 139 250 / 21%), transparent 73%), rgb(250 250 250 / 66%);
+}
+
+.badge :global(.portfolio-splash-mark) { width: 3.9rem; }
+
+.status p {
+  margin: 0;
+  color: #52525b;
+  font: 500 .675rem / 1.5 var(--gitlabmono), monospace;
+  text-transform: uppercase;
+  letter-spacing: .16em;
+}
+
+:global(.dark) .status { color: #fafafa; }
+:global(.dark) .status p { color: #a1a1aa; }
+:global(.dark) .badge {
+  border-color: rgb(196 181 253 / 19%);
+  background: radial-gradient(ellipse at 30% 5%, rgb(109 40 217 / 25%), transparent 73%), rgb(39 39 42 / 58%);
+}
