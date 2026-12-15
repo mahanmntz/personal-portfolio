@@ -1,30 +1,51 @@
 "use client";
+
+import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import GitHubCalendar from "react-github-calendar";
+import ActivityCalendar, { type Activity } from "react-activity-calendar";
 import { github } from "@/app/data/contribution-graph-theme";
-import { useState, useEffect } from "react";
-import YearButton from "../shared/YearButton";
 import { getGitHubYears } from "@/app/utils/calculate-years";
-import EmptyState from "../shared/EmptyState";
-import { IoIosAnalytics } from "react-icons/io";
+import ContributionGraphPlaceholder from "./ContributionGraphPlaceholder";
+import YearButton from "../shared/YearButton";
+
+type Result =
+  | { key: string; data: Activity[]; total: number | undefined }
+  | { key: string; error: true };
+
+function isActivity(value: unknown): value is Activity {
+  if (!value || typeof value !== "object") return false;
+  const { date, count, level } = value as Partial<Activity>;
+  return (
+    typeof date === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    !Number.isNaN(Date.parse(date)) &&
+    typeof count === "number" &&
+    Number.isInteger(count) &&
+    count >= 0 &&
+    typeof level === "number" &&
+    Number.isInteger(level) &&
+    level >= 0 &&
+    level <= 4
+  );
+}
 
 export default function ContributionGraph() {
-  const [calendarYear, setCalendarYear] = useState<number | undefined>(
-    undefined
-  );
-  const { theme, systemTheme } = useTheme();
-  const [serverTheme, setServerTheme] = useState<"light" | "dark" | undefined>(
-    undefined
-  );
+  const [calendarYear, setCalendarYear] = useState<number>();
+  const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState<Result>();
   const [isMobile, setIsMobile] = useState(false);
-  const scheme =
-    theme === "light" ? "light" : theme === "dark" ? "dark" : systemTheme;
+  const { resolvedTheme } = useTheme();
+  const colorScheme =
+    resolvedTheme === "dark" || resolvedTheme === "light"
+      ? resolvedTheme
+      : undefined;
 
-  // Set theme only after rendering to avoid mismatch between client and server
-  // https://github.com/vercel/next.js/issues/10608#issuecomment-589073831
-  useEffect(() => {
-    setServerTheme(scheme);
-  }, [scheme]);
+  const today = new Date().getFullYear();
+  const username = process.env.NEXT_PUBLIC_GITHUB_USERNAME;
+  const joinYear = Number(process.env.NEXT_PUBLIC_GITHUB_JOIN_YEAR);
+  const years = Number.isInteger(joinYear) && joinYear > 0 && joinYear <= today ? getGitHubYears(joinYear) : [];
+  const year = calendarYear ?? "last";
+  const requestKey = `${username}:${year}:${attempt}`;
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 768px)");
@@ -34,45 +55,98 @@ export default function ContributionGraph() {
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  const today = new Date().getFullYear();
-  const username = process.env.NEXT_PUBLIC_GITHUB_USERNAME;
-  const joinYear = Number(process.env.NEXT_PUBLIC_GITHUB_JOIN_YEAR);
-  const years = getGitHubYears(joinYear);
+  useEffect(() => {
+    if (!username || !Number.isInteger(joinYear) || joinYear <= 0 || joinYear > today) return;
+    const controller = new AbortController();
+    let active = true;
+    const timer = window.setTimeout(() => controller.abort(), 10_000);
 
-  if (!username || !joinYear)
-    return (
-      <EmptyState
-        icon={<IoIosAnalytics />}
-        title="Unable to load Contribution Graph"
-        message="We could not find any GitHub credentials added to the .env file. To display the graph, provide your username and the year you joined GitHub"
-      />
-    );
+    async function load() {
+      try {
+        const url = `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username!)}?y=${year}`;
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) throw new Error("GitHub activity request failed");
+        const data = await response.json();
+        if (
+          !Array.isArray(data?.contributions) ||
+          data.contributions.length > 367 ||
+          !data.contributions.every(isActivity)
+        ) {
+          throw new Error("GitHub activity response was invalid");
+        }
+        const total = data.total?.[year === "last" ? "lastYear" : year];
+        if (active)
+          setResult({
+            key: requestKey,
+            data: data.contributions,
+            total: Number.isSafeInteger(total) && total >= 0 ? total : undefined,
+          });
+      } catch {
+        if (active) setResult({ key: requestKey, error: true });
+      } finally {
+        window.clearTimeout(timer);
+      }
+    }
+
+    void load();
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [joinYear, requestKey, today, username, year]);
+
+  if (!username || !years.length) {
+    return <p className="text-sm text-zinc-600 dark:text-zinc-400">GitHub activity is unavailable.</p>;
+  }
+
+  const current = result?.key === requestKey ? result : undefined;
+  const panel = "w-full min-w-0 rounded-lg border border-zinc-200 bg-secondary-bg p-4 dark:border-zinc-800 dark:bg-primary-bg md:p-8";
 
   return (
-    <div className="flex xl:flex-row flex-col gap-4">
-      <div className="no-scrollbar dark:bg-primary-bg bg-secondary-bg border dark:border-zinc-800 border-zinc-200 p-4 md:p-8 rounded-lg w-full xl:max-w-fit max-h-fit overflow-x-auto">
-        <GitHubCalendar
-          username={username}
-          theme={github}
-          colorScheme={serverTheme}
-          blockSize={isMobile ? 11 : 13}
-          blockMargin={isMobile ? 3 : 4}
-          fontSize={isMobile ? 12 : 14}
-          showWeekdayLabels={!isMobile}
-          hideColorLegend={isMobile}
-          year={calendarYear}
-        />
+    <div className="flex min-w-0 flex-col gap-4 xl:flex-row">
+      <div className="min-w-0 flex-1">
+        {!current ? (
+          <ContributionGraphPlaceholder />
+        ) : "error" in current ? (
+          <div className={panel}>
+            <p role="status" className="text-sm">Couldn’t load GitHub activity.</p>
+            <button
+              type="button"
+              className="mt-3 rounded-md border border-violet-300 px-3 py-1.5 text-sm text-violet-700 hover:bg-violet-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500 dark:border-violet-400/40 dark:text-violet-200 dark:hover:bg-violet-600/15"
+              onClick={() => setAttempt((value) => value + 1)}
+            >
+              Try again
+            </button>
+          </div>
+        ) : !current.data.length ? (
+          <p role="status" className={panel}>No GitHub activity for this period.</p>
+        ) : (
+          <div className={`no-scrollbar max-w-full overflow-x-auto ${panel}`}>
+            <ActivityCalendar
+              data={current.data}
+              totalCount={current.total}
+              labels={{
+                totalCount: `{{count}} contributions in ${year === "last" ? "the last year" : year}`,
+              }}
+              theme={github}
+              colorScheme={colorScheme}
+              blockSize={isMobile ? 11 : 13}
+              blockMargin={isMobile ? 3 : 4}
+              fontSize={isMobile ? 12 : 14}
+              showWeekdayLabels={!isMobile}
+              hideColorLegend={isMobile}
+            />
+          </div>
+        )}
       </div>
-      <div className="no-scrollbar flex xl:flex-col flex-row flex-nowrap xl:flex-wrap overflow-x-auto xl:overflow-visible gap-2 pb-1 xl:pb-0">
-        {/* Display only the last five years */}
-        {years.slice(0, 5).map((year) => (
+      <div className="no-scrollbar flex shrink-0 flex-nowrap gap-2 overflow-x-auto pb-1 xl:flex-col xl:overflow-visible xl:pb-0">
+        {years.slice(0, 5).map((buttonYear) => (
           <YearButton
-            key={year}
-            year={year}
+            key={buttonYear}
+            year={buttonYear}
             currentYear={calendarYear ?? today}
-            onClick={() =>
-              setCalendarYear(year === calendarYear ? undefined : year)
-            }
+            onClick={() => setCalendarYear(buttonYear === calendarYear ? undefined : buttonYear)}
           />
         ))}
       </div>

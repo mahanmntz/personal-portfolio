@@ -174,3 +174,61 @@ h4 {
     animation: portfolio-entrance 420ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
+
+/* Loading UI only renders while its route or graph is pending. */
+.portfolio-splash-mark {
+  box-shadow: 0 8px 30px -16px rgb(139 92 246 / 55%);
+}
+
+.git-graph-sweep {
+  background: linear-gradient(90deg, transparent, rgb(167 139 250 / 20%), transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio-splash {
+    animation: portfolio-entrance 300ms ease-out both;
+  }
+
+  .portfolio-splash-track > span {
+    animation: portfolio-splash-progress 1.3s ease-in-out infinite;
+  }
+
+  .git-graph-sweep {
+    animation: git-graph-progress 1.65s ease-in-out infinite;
+  }
+}
+
+@keyframes portfolio-splash-progress {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+@keyframes git-graph-progress {
+  0% { transform: translateX(-110%); opacity: 0; }
+  20%, 75% { opacity: 1; }
+  100% { transform: translateX(310%); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .git-graph-sweep { display: none; }
+}
+
+.git-graph-grid {
+  --graph-step: 14px;
+  --graph-cell: 11px;
+  width: min(100%, calc(var(--graph-step) * 52 - 3px));
+  height: calc(var(--graph-step) * 7 - 3px);
+  mask-image:
+    repeating-linear-gradient(90deg, #000 0 var(--graph-cell), transparent var(--graph-cell) var(--graph-step)),
+    repeating-linear-gradient(0deg, #000 0 var(--graph-cell), transparent var(--graph-cell) var(--graph-step));
+  mask-composite: intersect;
+}
+
+@media (min-width: 768px) {
+  .git-graph-grid {
+    --graph-step: 17px;
+    --graph-cell: 13px;
+    width: min(100%, calc(var(--graph-step) * 52 - 4px));
+    height: calc(var(--graph-step) * 7 - 4px);
+  }
+}

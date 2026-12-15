@@ -1,23 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import ContributionGraphPlaceholder from "./ContributionGraphPlaceholder";
 import { useEffect, useRef, useState } from "react";
-
-function GraphPlaceholder() {
-  return (
-    <div
-      role="status"
-      className="max-w-4xl rounded-lg border border-zinc-200 bg-secondary-bg p-4 dark:border-zinc-800 dark:bg-primary-bg md:p-8"
-    >
-      <span className="sr-only">Loading GitHub contributions</span>
-      <div aria-hidden="true" className="h-[120px] rounded bg-zinc-200/60 dark:bg-zinc-800/60" />
-    </div>
-  );
-}
 
 const ContributionGraph = dynamic(() => import("./ContributionGraph"), {
   ssr: false,
-  loading: GraphPlaceholder,
+  loading: () => <ContributionGraphPlaceholder />,
 });
 
 export default function DeferredContributionGraph() {
@@ -45,7 +34,7 @@ export default function DeferredContributionGraph() {
 
   return (
     <div ref={container} className="min-h-[190px] md:min-h-[230px]">
-      {ready ? <ContributionGraph /> : <GraphPlaceholder />}
+      {ready ? <ContributionGraph /> : <ContributionGraphPlaceholder announce={false} animated={false} />}
     </div>
   );
 }
