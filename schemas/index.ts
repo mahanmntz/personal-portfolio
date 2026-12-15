@@ -5,6 +5,8 @@ import post from "./post";
 import author from "./author";
 import quote from "./quote";
 import galleryPhoto from "./galleryPhoto";
+import afterHoursEntry from "./afterHoursEntry";
+import afterHoursSettings from "./afterHoursSettings";
 import { youtube } from "./youtube";
 import { table } from "./table";
 import blockContent from "./blockContent";
@@ -18,6 +20,8 @@ export const schemaTypes = [
   author,
   quote,
   galleryPhoto,
+  afterHoursEntry,
+  afterHoursSettings,
 
   // Reference types
   blockContent,

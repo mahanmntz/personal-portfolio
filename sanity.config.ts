@@ -12,6 +12,22 @@ export default defineConfig({
   basePath: "/studio",
   projectId,
   dataset,
-  plugins: [deskTool(), visionTool(), codeInput(), table()],
+  plugins: [
+    deskTool({
+      structure: (S) => S.list().title("Content").items([
+        ...S.documentTypeListItems().filter((item) => item.getId() !== "afterHoursSettings"),
+        S.divider(),
+        S.listItem()
+          .title("After Hours Settings")
+          .id("afterHoursSettings")
+          .child(S.document().schemaType("afterHoursSettings").documentId("afterHoursSettings")),
+      ]),
+    }),
+    visionTool(), codeInput(), table(),
+  ],
+  document: {
+    newDocumentOptions: (options) =>
+      options.filter((option) => option.templateId !== "afterHoursSettings"),
+  },
   schema: { types: schemaTypes },
 });

@@ -56,7 +56,7 @@ export default function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
               <span className={styles.photoLabel}>
                 <span className={styles.photoMeta}>
                   <strong>{photo.title}</strong>
-                  {photo.date && <small>{photo.date}</small>}
+                  {photo.sample ? <small>Sample frame</small> : photo.date && <small>{photo.date}</small>}
                 </span>
                 <span className={styles.openIcon}><HiOutlineArrowUpRight aria-hidden="true" /></span>
               </span>
