@@ -12,7 +12,7 @@
 :global(.dark) .shelf[data-tone="paper"] { --tint: #f9cd9a; --surface: #2f251e; }
 .header {
   display: flex;
-  align-items: end;
+  align-items: flex-end;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 1rem;
