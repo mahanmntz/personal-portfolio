@@ -12,6 +12,8 @@ import { samplePhotos, samplePicks } from "./sample";
 import type { GalleryPhoto, ShelfEntry } from "./photo";
 import styles from "./gallery.module.css";
 import { MediaShelf, type ShelfDefinition } from "./MediaShelf";
+import Watchlist from "./Watchlist";
+import { parseWatchView, type WatchView } from "./watchlist";
 import { spotifyUrl } from "./spotify/links";
 
 const description = "Life outside the editor. Photos, playlists, films, series and books.";
@@ -32,7 +34,7 @@ const query = groq`{
     },
   "entries": *[_type == "afterHoursEntry" && kind in ["playlist","film","series","book"] && defined(title)]
     | order(coalesce(rank, 1001) asc, _createdAt desc, _id asc) {
-      "id": _id, kind, title, detail, note, link, "cover": cover.asset._ref,
+      "id": _id, kind, title, detail, note, link, rank, watchStatus, watchDate, "createdAt": _createdAt, "cover": cover.asset._ref,
       catalogMatch{kind, provider, id, title, artworkUrl, sourceUrl, metadata},
       spotifyMatch{title, artworkUrl, sourceUrl}
     }
@@ -83,7 +85,7 @@ function toPhoto(doc: GalleryDocument): GalleryPhoto | null {
   };
 }
 
-async function AfterHoursContent() {
+async function AfterHoursContent({ view }: { view: WatchView }) {
   let data: AfterHoursData;
   try {
     data = await sanityFetch<AfterHoursData>({ query, tags: ["galleryPhoto", "afterHoursEntry", "afterHoursSettings"] });
@@ -125,6 +127,7 @@ async function AfterHoursContent() {
           const spotifyProfile = shelf.tone === "vinyl" ? spotifyUrl(data.settings?.spotifyProfile, "user") : undefined;
           const entries = published.length || data.settings?.hideSamplePicks || spotifyProfile
             ? published : samplePicks.filter((entry) => shelf.kinds.includes(entry.kind));
+          if (shelf.id === "watchlist") return <Watchlist key={shelf.id} view={view} entries={entries} />;
           return <MediaShelf key={shelf.id} shelf={shelf} entries={entries} spotifyProfile={spotifyProfile} />;
         })}
       </div>
@@ -141,7 +144,8 @@ function DiaryPlaceholder() {
   );
 }
 
-export default function AfterHours() {
+export default async function AfterHours({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const view = parseWatchView(await searchParams);
   return (
     <main className={styles.page}>
       <header className={styles.heading}>
@@ -157,7 +161,7 @@ export default function AfterHours() {
         ))}
       </nav>
 
-      <Suspense fallback={<DiaryPlaceholder />}><AfterHoursContent /></Suspense>
+      <Suspense fallback={<DiaryPlaceholder />}><AfterHoursContent view={view} /></Suspense>
     </main>
   );
 }

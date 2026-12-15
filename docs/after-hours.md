@@ -66,3 +66,15 @@ Private playlists and account authorization are not required or collected.
 Film search tries Wikipedia and the Apple movie catalog when TMDB has no
 usable match. Wikipedia thumbnails link back to the article. Check the source’s
 image rights before publishing, especially for non-free posters.
+
+## Use the watch log with a large collection
+
+Films and series share one compact artwork grid. The public Watchlist loads
+32 thumbnails per page and filters by **All**, **Watching**, **Watched** or
+**To watch**. Filters and pagination have shareable URLs.
+
+For each film or series in Studio, optionally set **Watch status** and
+**Date watched or last watched**, then publish. The logged date determines the
+newest-first order; if unset, the date the pick was first added is used.
+**Display order** overrides this order, with smaller values pinned first.
+Older entries without a status still appear in **All**.

@@ -1,3 +1,4 @@
+import { watchStates } from "@/app/after-hours/watchlist";
 import SpotifyPlaylistFields from "@/app/after-hours/spotify/SpotifyPlaylistFields";
 import { HiOutlineCollection } from "react-icons/hi";
 import { defineField, defineType } from "sanity";
@@ -70,8 +71,18 @@ export default defineType({
       ],
     }),
     defineField({
+      name: "watchStatus", title: "Watch status", type: "string",
+      hidden: ({ document }) => document?.kind !== "film" && document?.kind !== "series",
+      options: { list: watchStates.map(({ title, value }) => ({ title, value })) },
+    }),
+    defineField({
+      name: "watchDate", title: "Date watched or last watched", type: "date",
+      description: "Screen log sorts newest first. Set a display order below to pin a title.",
+      hidden: ({ document }) => (document?.kind !== "film" && document?.kind !== "series") || document?.watchStatus === "queued",
+    }),
+    defineField({
       name: "rank", title: "Display order", type: "number",
-      description: "Optional. Smaller numbers come first; other picks are newest first.",
+      description: "Optional. Smaller numbers come first. Unranked films and series sort by watch date, then date added.",
       validation: (rule) => rule.integer().min(1).max(1000),
     }),
   ],

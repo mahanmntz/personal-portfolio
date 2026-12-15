@@ -19,6 +19,10 @@ export type ShelfEntry = {
   kind: ShelfKind;
   title: string;
   detail?: string;
+  rank?: number;
+  createdAt?: string;
+  watchStatus?: string;
+  watchDate?: string;
   note?: string;
   link?: string;
   cover?: string;
