@@ -1,3 +1,4 @@
+import { spotifyUrl } from "@/app/after-hours/spotify/links";
 import { HiOutlineCog } from "react-icons/hi";
 import { defineField, defineType } from "sanity";
 
@@ -7,6 +8,12 @@ export default defineType({
   type: "document",
   icon: HiOutlineCog,
   fields: [
+    defineField({
+      name: "spotifyProfile", title: "Public Spotify profile", type: "url",
+      description: "Paste Share → Copy link to profile. This adds a profile button; published playlist picks show in On Repeat.",
+      validation: (rule) => rule.custom((value) => !value || (typeof value === "string" && spotifyUrl(value, "user"))
+        ? true : "Use your open.spotify.com/user/… profile link."),
+    }),
     defineField({
       name: "hideSamplePhotos", title: "Hide sample photos", type: "boolean",
       description: "Sample photos already disappear when you publish your first photo.",

@@ -20,5 +20,14 @@ export type ShelfEntry = {
   note?: string;
   link?: string;
   cover?: string;
+  sampleArtwork?: string;
+  catalogMatch?: {
+    kind: string;
+    provider: string;
+    artworkUrl?: string;
+    sourceUrl?: string;
+    metadata?: string;
+  };
+  spotifyMatch?: { title?: string; artworkUrl?: string; sourceUrl?: string };
   sample?: boolean;
 };

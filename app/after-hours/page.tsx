@@ -2,15 +2,17 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { groq } from "next-sanity";
 import {
-  HiArrowDown, HiArrowUpRight, HiOutlineBookOpen, HiOutlineCamera,
+  HiArrowDown, HiOutlineBookOpen, HiOutlineCamera,
   HiOutlineFilm, HiOutlineMusicalNote,
 } from "react-icons/hi2";
 import { sanityFetch } from "@/lib/sanity.client";
 import { urlFor } from "@/lib/sanity.image";
 import PhotoGallery from "./PhotoGallery";
 import { samplePhotos, samplePicks } from "./sample";
-import type { GalleryPhoto, ShelfEntry, ShelfKind } from "./photo";
+import type { GalleryPhoto, ShelfEntry } from "./photo";
 import styles from "./gallery.module.css";
+import { MediaShelf, type ShelfDefinition } from "./MediaShelf";
+import { spotifyUrl } from "./spotify/links";
 
 const description = "Life outside the editor. Photos, playlists, films, series and books.";
 
@@ -22,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 const query = groq`{
-  "settings": *[_id == "afterHoursSettings" && _type == "afterHoursSettings"][0]{hideSamplePhotos, hideSamplePicks},
+  "settings": *[_id == "afterHoursSettings" && _type == "afterHoursSettings"][0]{hideSamplePhotos, hideSamplePicks, spotifyProfile},
   "photos": *[_type == "galleryPhoto" && defined(image.asset->metadata.dimensions.width)]
     | order(coalesce(takenOn, _createdAt) desc, _id asc) {
       _id, title, alt, caption, takenOn, image,
@@ -30,7 +32,9 @@ const query = groq`{
     },
   "entries": *[_type == "afterHoursEntry" && kind in ["playlist","film","series","book"] && defined(title)]
     | order(coalesce(rank, 1001) asc, _createdAt desc, _id asc) {
-      "id": _id, kind, title, detail, note, link, "cover": cover.asset._ref
+      "id": _id, kind, title, detail, note, link, "cover": cover.asset._ref,
+      catalogMatch{kind, provider, artworkUrl, sourceUrl, metadata},
+      spotifyMatch{title, artworkUrl, sourceUrl}
     }
 }`;
 
@@ -45,20 +49,16 @@ type GalleryDocument = {
 };
 
 type AfterHoursData = {
-  settings: { hideSamplePhotos?: boolean; hideSamplePicks?: boolean } | null;
+  settings: { hideSamplePhotos?: boolean; hideSamplePicks?: boolean; spotifyProfile?: string } | null;
   photos: GalleryDocument[];
   entries: ShelfEntry[];
 };
-
-type ShelfDefinition = { id: string; title: string; caption: string; Icon: typeof HiOutlineCamera; kinds: ShelfKind[]; tone: string };
 
 const shelves: ShelfDefinition[] = [
   { id: "on-repeat", title: "On Repeat", caption: "Playlists", Icon: HiOutlineMusicalNote, kinds: ["playlist"], tone: "vinyl" },
   { id: "watchlist", title: "Watchlist", caption: "Films & series", Icon: HiOutlineFilm, kinds: ["film", "series"], tone: "film" },
   { id: "bookshelf", title: "Bookshelf", caption: "Books", Icon: HiOutlineBookOpen, kinds: ["book"], tone: "paper" },
 ];
-
-const kindLabels: Record<ShelfKind, string> = { playlist: "Playlist", film: "Film", series: "Series", book: "Book" };
 
 function toPhoto(doc: GalleryDocument): GalleryPhoto | null {
   if (!Number.isFinite(doc.width) || doc.width < 1) return null;
@@ -81,61 +81,6 @@ function toPhoto(doc: GalleryDocument): GalleryPhoto | null {
     sources: widths.map((w) => `${thumbnail(w)} ${w}w`).join(", "),
     full: urlFor(doc.image).width(Math.min(1440, doc.width)).height(1440).quality(84).url(),
   };
-}
-
-function trustedLink(value?: string): string | undefined {
-  try {
-    if (!value) return;
-    const url = new URL(value);
-    if (url.protocol === "https:" && !url.username && !url.password) return url.href;
-  } catch {
-    // Ignore incomplete or unsupported links rather than rendering them.
-  }
-}
-
-function Shelf({ shelf, entries }: { shelf: ShelfDefinition; entries: ShelfEntry[] }) {
-  return (
-    <section id={shelf.id} aria-labelledby={`${shelf.id}-title`} className={styles.shelf} data-tone={shelf.tone}>
-      <header className={styles.shelfTop}>
-        <span className={styles.shelfIcon}><shelf.Icon aria-hidden="true" /></span>
-        <div>
-          <p>{shelf.caption}</p>
-          <h2 id={`${shelf.id}-title`}>{shelf.title}</h2>
-        </div>
-      </header>
-      {entries.length ? (
-        <ul className={styles.shelfList}>
-          {entries.map((entry) => {
-            const url = trustedLink(entry.link);
-            const cover = entry.cover && /^image-[a-f0-9]+-\d+x\d+-[a-z0-9]+$/i.test(entry.cover)
-              ? urlFor(entry.cover).width(144).height(144).fit("crop").quality(76).url()
-              : undefined;
-            const content = (
-              <>
-                {cover && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={cover} alt="" width={48} height={48} loading="lazy" decoding="async" className={styles.cover} />
-                )}
-                <div className={styles.shelfText}>
-                  <div className={styles.pickMeta}>{kindLabels[entry.kind]}{entry.sample && " · Sample"}</div>
-                  <h3>{entry.title}</h3>
-                  {entry.detail && <p>{entry.detail}</p>}
-                  {entry.note && <p className={styles.pickNote}>{entry.note}</p>}
-                </div>
-                {url && <HiArrowUpRight className={styles.pickArrow} aria-hidden="true" />}
-              </>
-            );
-            return (
-              <li key={entry.id}>
-                {url ? <a href={url} className={styles.pick} target="_blank" rel="noopener noreferrer">{content}</a> :
-                  <div className={styles.pick}>{content}</div>}
-              </li>
-            );
-          })}
-        </ul>
-      ) : <p className={styles.shelfEmpty}>Nothing on this shelf yet.</p>}
-    </section>
-  );
 }
 
 async function AfterHoursContent() {
@@ -177,9 +122,10 @@ async function AfterHoursContent() {
       <div className={styles.shelves}>
         {shelves.map((shelf) => {
           const published = data.entries.filter((entry) => shelf.kinds.includes(entry.kind) && entry.title.trim());
-          const entries = published.length || data.settings?.hideSamplePicks
+          const spotifyProfile = shelf.tone === "vinyl" ? spotifyUrl(data.settings?.spotifyProfile, "user") : undefined;
+          const entries = published.length || data.settings?.hideSamplePicks || spotifyProfile
             ? published : samplePicks.filter((entry) => shelf.kinds.includes(entry.kind));
-          return <Shelf key={shelf.id} shelf={shelf} entries={entries} />;
+          return <MediaShelf key={shelf.id} shelf={shelf} entries={entries} spotifyProfile={spotifyProfile} />;
         })}
       </div>
     </>

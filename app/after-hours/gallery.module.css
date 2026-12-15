@@ -230,77 +230,15 @@
   font-size: .8rem;
   font-weight: 600;
 }
-.jumps a:hover, .pick:is(a):hover { border-color: var(--accent); }
-.jumps a:focus-visible, .pick:is(a):focus-visible, .empty a:focus-visible {
+.jumps a:hover { border-color: var(--accent); }
+.jumps a:focus-visible, .empty a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 .jumps a svg:first-child { width: 1rem; flex: none; color: var(--accent); }
 .jumps a svg:last-child { width: .72rem; flex: none; margin-left: auto; color: var(--soft); }
 
-.shelves {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: .75rem;
-  margin-top: clamp(2.25rem, 5vw, 4rem);
-}
-.shelf {
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 1.15rem;
-  background: var(--paper);
-  scroll-margin-top: 1.25rem;
-  --shelf-tint: var(--accent);
-}
-.shelf[data-tone="film"] { --shelf-tint: #007a69; }
-.shelf[data-tone="paper"] { --shelf-tint: #89551e; }
-:global(.dark) .shelf[data-tone="film"] { --shelf-tint: #71dcc9; }
-:global(.dark) .shelf[data-tone="paper"] { --shelf-tint: #ffbd83; }
-
-.shelfTop {
-  display: flex;
-  align-items: center;
-  gap: .75rem;
-  padding: 1rem;
-  background: linear-gradient(120deg, color-mix(in srgb, var(--shelf-tint) 15%, transparent), transparent 80%);
-}
-.shelfIcon {
-  display: grid;
-  flex: none;
-  height: 2.5rem;
-  width: 2.5rem;
-  place-items: center;
-  border: 1px solid color-mix(in srgb, var(--shelf-tint) 42%, transparent);
-  border-radius: .7rem;
-  color: var(--shelf-tint);
-  font-size: 1.25rem;
-}
-.shelfTop p, .pickMeta {
-  color: var(--shelf-tint);
-  font: 600 .64rem/1.45 var(--gitlabmono, monospace);
-  text-transform: uppercase;
-  letter-spacing: .1em;
-}
-.shelfTop h2 { font-size: 1.375rem; font-weight: 700; line-height: 1.12; }
-.shelfList { padding: 0 .65rem .65rem; display: grid; gap: .375rem; }
-.shelfEmpty { padding: 0 1rem 1rem; font-size: .85rem; color: var(--soft); }
-.pick {
-  display: flex;
-  min-width: 0;
-  align-items: flex-start;
-  gap: .6rem;
-  padding: .65rem;
-  border: 1px solid var(--line);
-  border-radius: .6rem;
-  background: color-mix(in srgb, var(--paper), var(--ink) 3%);
-}
-.pick .cover { width: 3rem; height: 3rem; flex: none; object-fit: cover; border-radius: .25rem; }
-.shelfText { min-width: 0; overflow-wrap: anywhere; }
-.shelfText h3 { font-family: inherit; font-size: .9rem; font-weight: 650; margin: .12rem 0; line-height: 1.25; }
-.shelfText p { font-size: .79rem; color: var(--soft); }
-.shelfText .pickNote { margin-top: .3rem; white-space: pre-line; }
-.pickArrow { margin-left: auto; margin-top: .15rem; flex: none; width: .9rem; color: var(--shelf-tint); }
+.shelves { display: grid; gap: clamp(2.5rem, 6vw, 5rem); margin-top: clamp(3rem, 7vw, 6rem); }
 
 .diaryPlaceholder { margin-top: 2rem; color: var(--soft); font-size: .82rem; }
 .diaryPlaceholder > div {
@@ -319,5 +257,4 @@
 
 @media (min-width: 850px) {
   .issue { display: block; }
-  .shelves { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
