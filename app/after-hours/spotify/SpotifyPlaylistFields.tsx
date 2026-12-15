@@ -9,7 +9,7 @@ export default function SpotifyPlaylistFields({ onChange, value, readOnly }: Obj
   const linkValue = useFormValue(["link"]);
   const link = typeof linkValue === "string" ? spotifyUrl(linkValue, "playlist") : undefined;
   const current = useRef(link);
-  const abort = useRef<AbortController>();
+  const abort = useRef<AbortController | undefined>(undefined);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
