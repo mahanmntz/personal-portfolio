@@ -28,7 +28,7 @@ export default defineType({
     }),
     defineField({
       name: "catalogMatch", title: "Find artwork by title", type: "object",
-      description: "Choose an exact match. A manually uploaded cover, credit or link overrides catalog values.",
+      description: "Choose an exact match and check the source’s image reuse terms before publishing. A manually uploaded cover, credit or link overrides catalog values.",
       hidden: ({ document }) => !document?.kind || document.kind === "playlist",
       components: { input: CatalogPicker },
       fields: [

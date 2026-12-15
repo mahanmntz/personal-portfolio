@@ -220,4 +220,3 @@
   .jumps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .jumps a { padding-inline: .85rem; }
 }
-

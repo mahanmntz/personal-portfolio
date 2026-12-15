@@ -151,7 +151,6 @@ export default async function AfterHours({ searchParams }: { searchParams: Promi
         <div className={styles.eyebrow}><span /> The personal index</div>
         <h1>After Hours<span>.</span></h1>
         <p>Life outside the editor. The things I see, listen to, watch and read.</p>
-
       </header>
       <nav aria-label="After Hours sections" className={styles.jumps}>
         <a href="#gallery"><HiOutlineCamera aria-hidden="true" /> Gallery <HiArrowDown aria-hidden="true" /></a>
