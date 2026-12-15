@@ -84,7 +84,7 @@ async function television(title: string) {
 
 async function books(title: string) {
   const url = new URL("https://openlibrary.org/search.json");
-  url.search = new URLSearchParams({ title, limit: String(LIMIT), fields: "key,title,author_name,first_publish_year,cover_i" }).toString();
+  url.search = new URLSearchParams({ q: title, limit: String(LIMIT), fields: "key,title,author_name,first_publish_year,cover_i" }).toString();
   const response = item(await get(url));
   return array(response.docs).slice(0, LIMIT).flatMap((result) => {
     const row = item(result);

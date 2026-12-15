@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button, Card, Flex, Stack, Text } from "@sanity/ui";
-import { set, unset, useFormValue, type ObjectInputProps } from "sanity";
+import { PatchEvent, set, unset, useFormValue, type ObjectInputProps } from "sanity";
 import { spotifyArtwork, spotifyUrl } from "./links";
 
-export default function SpotifyPlaylistFields({ onChange, value, readOnly }: ObjectInputProps) {
+export default function SpotifyPlaylistFields({ onChange, value, readOnly, id }: ObjectInputProps) {
   const linkValue = useFormValue(["link"]);
   const link = typeof linkValue === "string" ? spotifyUrl(linkValue, "playlist") : undefined;
   const current = useRef(link);
@@ -34,7 +34,7 @@ export default function SpotifyPlaylistFields({ onChange, value, readOnly }: Obj
         setMessage(data.error || "Could not load this playlist.");
         return;
       }
-      onChange(set({ _type: "spotifyMatch", title: data.title, sourceUrl: link, ...(data.artworkUrl && { artworkUrl: data.artworkUrl }) }));
+      onChange(PatchEvent.from(set({ _type: "spotifyMatch", title: data.title, sourceUrl: link, ...(data.artworkUrl && { artworkUrl: data.artworkUrl }) })));
       setMessage("Preview set. Publish this pick to show it on the website.");
     } catch {
       if (!controller.signal.aborted) setMessage("Could not load the preview. Try again or add the artwork manually.");
@@ -45,7 +45,7 @@ export default function SpotifyPlaylistFields({ onChange, value, readOnly }: Obj
 
   const artwork = typeof value?.artworkUrl === "string" ? spotifyArtwork(value.artworkUrl) : undefined;
   return (
-    <Card padding={3} border radius={2}>
+    <Card id={id} padding={3} border radius={2}>
       <Stack space={3}>
         <Text size={1} muted>Paste a public Spotify playlist under External link, then fetch its real cover and name. A manually uploaded cover takes priority.</Text>
         {value?.sourceUrl === link && link && typeof value?.title === "string" && (
@@ -58,8 +58,8 @@ export default function SpotifyPlaylistFields({ onChange, value, readOnly }: Obj
           </Flex>
         )}
         <Flex wrap="wrap" gap={2}>
-          <Button mode="ghost" text={busy ? "Loading…" : "Get Spotify preview"} disabled={!link || busy || readOnly} onClick={load} />
-          {!!value && <Button mode="bleed" text="Remove preview" disabled={busy || readOnly} onClick={() => onChange(unset())} />}
+          <Button type="button" mode="ghost" text={busy ? "Loading…" : "Get Spotify preview"} disabled={!link || busy || readOnly} onClick={load} />
+          {!!value && <Button type="button" mode="bleed" text="Remove preview" disabled={busy || readOnly} onClick={() => onChange(PatchEvent.from(unset()))} />}
         </Flex>
         {message && <div role="status"><Text size={1}>{message}</Text></div>}
       </Stack>

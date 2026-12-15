@@ -1,3 +1,4 @@
+import SpotifyPlaylistFields from "@/app/after-hours/spotify/SpotifyPlaylistFields";
 import { HiOutlineCollection } from "react-icons/hi";
 import { defineField, defineType } from "sanity";
 import CatalogPicker from "./components/CatalogPicker";
@@ -57,6 +58,16 @@ export default defineType({
       name: "link", title: "External link", type: "url",
       description: "Optional link to a playlist, film, series or book. HTTPS only.",
       validation: (rule) => rule.uri({ scheme: ["https"] }),
+    }),
+    defineField({
+      name: "spotifyMatch", title: "Spotify playlist preview", type: "object",
+      hidden: ({ document }) => document?.kind !== "playlist",
+      components: { input: SpotifyPlaylistFields },
+      fields: [
+        defineField({ name: "title", type: "string" }),
+        defineField({ name: "artworkUrl", type: "url" }),
+        defineField({ name: "sourceUrl", type: "url" }),
+      ],
     }),
     defineField({
       name: "rank", title: "Display order", type: "number",

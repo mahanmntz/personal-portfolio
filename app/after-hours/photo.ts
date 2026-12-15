@@ -1,3 +1,5 @@
+import type { CatalogMatch } from "@/lib/after-hours/catalog";
+
 export type GalleryPhoto = {
   id: string;
   title: string;
@@ -21,13 +23,7 @@ export type ShelfEntry = {
   link?: string;
   cover?: string;
   sampleArtwork?: string;
-  catalogMatch?: {
-    kind: string;
-    provider: string;
-    artworkUrl?: string;
-    sourceUrl?: string;
-    metadata?: string;
-  };
+  catalogMatch?: CatalogMatch;
   spotifyMatch?: { title?: string; artworkUrl?: string; sourceUrl?: string };
   sample?: boolean;
 };

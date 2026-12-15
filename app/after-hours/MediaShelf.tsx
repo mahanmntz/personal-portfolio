@@ -1,6 +1,7 @@
 import type { IconType } from "react-icons";
 import { HiArrowUpRight, HiOutlineBookOpen, HiOutlineFilm, HiOutlineMusicalNote, HiOutlineTv } from "react-icons/hi2";
 import { FaSpotify } from "react-icons/fa";
+import { catalogProviders, pickCatalogMatch } from "@/lib/after-hours/catalog";
 import { urlFor } from "@/lib/sanity.image";
 import type { ShelfEntry, ShelfKind } from "./photo";
 import { spotifyArtwork, spotifyUrl } from "./spotify/links";
@@ -10,8 +11,6 @@ export type ShelfDefinition = { id: string; title: string; caption: string; Icon
 
 const labels: Record<ShelfKind, string> = { playlist: "Playlist", film: "Film", series: "Series", book: "Book" };
 const icons = { playlist: HiOutlineMusicalNote, film: HiOutlineFilm, series: HiOutlineTv, book: HiOutlineBookOpen };
-const providers: Record<string, string> = { itunes: "Apple", tvmaze: "TVmaze", "open-library": "Open Library", tmdb: "TMDB" };
-
 function httpsUrl(value?: string) {
   try {
     const url = new URL(value ?? "");
@@ -19,28 +18,15 @@ function httpsUrl(value?: string) {
   } catch { /* Invalid CMS value */ }
 }
 
-function catalogArtwork(entry: ShelfEntry) {
-  const match = entry.catalogMatch;
-  if (match?.kind !== entry.kind) return;
-  const url = httpsUrl(match.artworkUrl);
-  if (!url) return;
-  const valid =
-    (match.provider === "itunes" && url.hostname.endsWith(".mzstatic.com")) ||
-    (match.provider === "tvmaze" && url.hostname === "static.tvmaze.com") ||
-    (match.provider === "open-library" && url.hostname === "covers.openlibrary.org") ||
-    (match.provider === "tmdb" && url.hostname === "image.tmdb.org");
-  return valid ? url.href : undefined;
-}
-
 function MediaCard({ entry, index }: { entry: ShelfEntry; index: number }) {
-  const matched = entry.catalogMatch?.kind === entry.kind ? entry.catalogMatch : undefined;
+  const matched = pickCatalogMatch(entry.catalogMatch, entry.kind);
   const isPlaylist = entry.kind === "playlist";
   const spotify = isPlaylist ? spotifyUrl(entry.link, "playlist") : undefined;
   const preview = spotify && spotifyUrl(entry.spotifyMatch?.sourceUrl, "playlist") === spotify
     ? entry.spotifyMatch : undefined;
   const cover = entry.cover && /^image-[a-f0-9]+-\d+x\d+-[a-z0-9]+$/i.test(entry.cover)
     ? urlFor(entry.cover).width(480).quality(77).url()
-    : catalogArtwork(entry) ?? spotifyArtwork(preview?.artworkUrl) ?? entry.sampleArtwork;
+    : matched?.artworkUrl ?? spotifyArtwork(preview?.artworkUrl) ?? entry.sampleArtwork;
   const external = spotify || httpsUrl(entry.link)?.href || httpsUrl(matched?.sourceUrl)?.href;
   const Icon = icons[entry.kind];
   const title = preview?.title || entry.title;
@@ -63,9 +49,9 @@ function MediaCard({ entry, index }: { entry: ShelfEntry; index: number }) {
           : title}</h4>
         {(entry.detail || matched?.metadata) && <p className={styles.credit}>{entry.detail || matched?.metadata}</p>}
         {entry.note && <p className={styles.note}>{entry.note}</p>}
-        {!!matched && providers[matched.provider] && httpsUrl(matched.sourceUrl) && (
+        {!!matched && catalogProviders[matched.provider] && httpsUrl(matched.sourceUrl) && (
           <a href={httpsUrl(matched.sourceUrl)?.href} className={styles.source} target="_blank" rel="noopener noreferrer">
-            {matched.provider === "tmdb" ? "Metadata from TMDB" : providers[matched.provider]} <HiArrowUpRight aria-hidden="true" />
+            {matched.provider === "tmdb" ? "Metadata from TMDB" : catalogProviders[matched.provider]} <HiArrowUpRight aria-hidden="true" />
           </a>
         )}
       </div>
@@ -107,7 +93,7 @@ export function MediaShelf({ shelf, entries, spotifyProfile }: {
           </div>
         );
       })}</div> : <p className={styles.empty}>{spotifyProfile ? "Find my public playlists on Spotify." : "Nothing here yet."}</p>}
-      {entries.some((item) => item.catalogMatch?.provider === "tmdb" && item.catalogMatch.kind === item.kind) && (
+      {entries.some((item) => pickCatalogMatch(item.catalogMatch, item.kind)?.provider === "tmdb") && (
         <p className={styles.attribution}>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
       )}
     </section>

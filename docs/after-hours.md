@@ -48,3 +48,17 @@ pick in a given shelf replaces its sample picks. To hide samples without adding
 anything, use **After Hours Settings** in Studio, turn on **Hide sample photos**
 and/or **Hide sample picks**, then **Publish**. Use those switches too if samples
 should stay hidden after all real items are unpublished.
+
+## Spotify profile and public playlists
+
+In **After Hours Settings**, paste your **Share → Copy link to profile** URL into
+**Public Spotify profile** and publish to show a profile button. Spotify URLs
+are canonicalized; tracking query strings aren't kept in public links.
+
+Create an **After Hours Pick → Playlist** with the public playlist link. Click
+**Get Spotify preview** to save Spotify's real title and thumbnail, then
+publish the pick. The Studio requires a title so the entry remains editable
+even if Spotify's preview is unavailable. A manual cover takes precedence.
+The site never renders an embed or sends a Spotify API request for each page view.
+This is a curated list: a profile URL alone does not import every playlist.
+Private playlists and account authorization are not required or collected.

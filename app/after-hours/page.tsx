@@ -33,7 +33,7 @@ const query = groq`{
   "entries": *[_type == "afterHoursEntry" && kind in ["playlist","film","series","book"] && defined(title)]
     | order(coalesce(rank, 1001) asc, _createdAt desc, _id asc) {
       "id": _id, kind, title, detail, note, link, "cover": cover.asset._ref,
-      catalogMatch{kind, provider, artworkUrl, sourceUrl, metadata},
+      catalogMatch{kind, provider, id, title, artworkUrl, sourceUrl, metadata},
       spotifyMatch{title, artworkUrl, sourceUrl}
     }
 }`;
