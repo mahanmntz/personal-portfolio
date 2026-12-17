@@ -104,6 +104,10 @@ jobs:
               for path in / /projects /blog /studio; do
                 curl --max-time 10 -fsS -o /dev/null "https://mahanmontazeri.ir$path"
               done
+              gallery_html=$(mktemp)
+              curl --max-time 10 -fsS -o "$gallery_html" https://mahanmontazeri.ir/after-hours
+              grep -q 'data-room="gallery"' "$gallery_html"
+              rm -f "$gallery_html"
               echo "Verified runtime at $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
