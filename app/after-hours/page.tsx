@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { groq } from "next-sanity";
 import {
-  HiArrowDown, HiOutlineBookOpen, HiOutlineCamera,
+  HiOutlineBookOpen, HiOutlineCamera,
   HiOutlineFilm, HiOutlineMusicalNote,
 } from "react-icons/hi2";
 import { sanityFetch } from "@/lib/sanity.client";
@@ -14,9 +15,14 @@ import styles from "./gallery.module.css";
 import { MediaShelf, type ShelfDefinition } from "./MediaShelf";
 import Watchlist from "./Watchlist";
 import SectionHeading from "./SectionHeading";
-import RestoreSection from "./RestoreSection";
+import RoomLinks from "./RoomLinks";
+import { roomId, rooms, spotifyProfileUrl, type Room } from "./rooms";
+import roomStyles from "./rooms.module.css";
 import { parseWatchView, type WatchView } from "./watchlist";
 import { spotifyUrl } from "./spotify/links";
+import { publicPlaylists } from "./public-playlists";
+
+const pageSize = 24;
 
 const description = "Life outside the editor. Photos, playlists, films, series and books.";
 
@@ -29,17 +35,16 @@ export const metadata: Metadata = {
 
 const query = groq`{
   "settings": *[_id == "afterHoursSettings" && _type == "afterHoursSettings"][0]{hideSamplePhotos, hideSamplePicks, spotifyProfile},
-  "photos": *[_type == "galleryPhoto" && defined(image.asset->metadata.dimensions.width)]
-    | order(coalesce(takenOn, _createdAt) desc, _id asc) {
-      _id, title, alt, caption, takenOn, image,
-      "width": image.asset->metadata.dimensions.width
-    },
-  "entries": *[_type == "afterHoursEntry" && kind in ["playlist","film","series","book"] && defined(title)]
+  "photos": select($room == "gallery" => *[_type == "galleryPhoto" && defined(image.asset._ref)]
+    | order(coalesce(takenOn, _createdAt) desc, _id asc) [$start...$end] {
+      _id, title, alt, caption, takenOn, image{asset, crop, hotspot}
+    }, []),
+  "entries": select(count($kinds) > 0 => *[_type == "afterHoursEntry" && kind in $kinds && defined(title)]
     | order(coalesce(rank, 1001) asc, _createdAt desc, _id asc) {
       "id": _id, kind, title, detail, note, link, rank, watchStatus, watchDate, "createdAt": _createdAt, "cover": cover.asset._ref,
       catalogMatch{kind, provider, id, title, artworkUrl, sourceUrl, metadata},
       spotifyMatch{title, artworkUrl, sourceUrl}
-    }
+    }, [])
 }`;
 
 type GalleryDocument = {
@@ -49,7 +54,6 @@ type GalleryDocument = {
   caption?: string;
   takenOn?: string;
   image: { asset: { _ref: string } };
-  width: number;
 };
 
 type AfterHoursData = {
@@ -65,10 +69,11 @@ const shelves: ShelfDefinition[] = [
 ];
 
 function toPhoto(doc: GalleryDocument): GalleryPhoto | null {
-  if (!Number.isFinite(doc.width) || doc.width < 1) return null;
+  const width = Number(/^image-[a-z0-9]+-(\d+)x\d+-[a-z0-9]+$/i.exec(doc.image?.asset?._ref ?? "")?.[1]);
+  if (!Number.isSafeInteger(width) || width < 1) return null;
   const title = doc.title?.trim() || "Untitled photograph";
-  const widths = Array.from(new Set([320, 640, 960].map((w) => Math.min(w, doc.width))));
-  const thumbnail = (w: number) => urlFor(doc.image).width(w).quality(77).url();
+  const widths = Array.from(new Set([192, 320, 480, 640, 960].map((w) => Math.min(w, width))));
+  const thumbnail = (w: number) => urlFor(doc.image).width(w).quality(72).url();
   const takenOn = doc.takenOn ? new Date(`${doc.takenOn}T00:00:00Z`) : null;
 
   return {
@@ -81,85 +86,88 @@ function toPhoto(doc: GalleryDocument): GalleryPhoto | null {
           year: "numeric", month: "short", day: "numeric", timeZone: "UTC",
         }).format(takenOn)
       : undefined,
-    thumbnail: thumbnail(Math.min(640, doc.width)),
+    thumbnail: thumbnail(Math.min(640, width)),
     sources: widths.map((w) => `${thumbnail(w)} ${w}w`).join(", "),
-    full: urlFor(doc.image).width(Math.min(1440, doc.width)).height(1440).quality(84).url(),
+    full: urlFor(doc.image).width(Math.min(1440, width)).height(1440).quality(83).url(),
   };
 }
 
-async function AfterHoursContent({ view }: { view: WatchView }) {
+async function AfterHoursContent({ view, room, page }: { view: WatchView; room: Room; page: number }) {
+  const shelf = shelves.find(({ id }) => id === room);
+  const start = (page - 1) * pageSize;
   let data: AfterHoursData;
   try {
-    data = await sanityFetch<AfterHoursData>({ query, tags: ["galleryPhoto", "afterHoursEntry", "afterHoursSettings"] });
+    data = await sanityFetch<AfterHoursData>({
+      query, qParams: { room, kinds: shelf?.kinds ?? [], start, end: start + pageSize + 1 },
+      tags: ["galleryPhoto", "afterHoursEntry", "afterHoursSettings"], timeoutMs: 4000,
+    });
   } catch {
-    return (
-      <div className={styles.empty} role="status">
-        <p>The diary is temporarily unavailable.</p>
-        <a href="/after-hours">Reload After Hours</a>
-      </div>
-    );
+    if (shelf && room === "on-repeat") return <MediaShelf shelf={shelf} entries={[]} spotifyProfile={spotifyProfileUrl} />;
+    return <div className={styles.empty} role="status">
+      <p>This chapter is taking a moment.</p>
+      <a href={room === "gallery" ? "/after-hours" : `/after-hours?room=${room}`}>Try again</a>
+    </div>;
   }
 
-  const publishedPhotos = data.photos.map(toPhoto).filter((photo): photo is GalleryPhoto => photo !== null);
-  const photos = publishedPhotos.length || data.settings?.hideSamplePhotos ? publishedPhotos : samplePhotos;
-  const showingSamples = photos.some((photo) => photo.sample);
+  if (shelf) {
+    const published = data.entries.filter((entry) => shelf.kinds.includes(entry.kind) && entry.title?.trim());
+    const spotifyProfile = room === "on-repeat" ? spotifyUrl(data.settings?.spotifyProfile, "user") || spotifyProfileUrl : undefined;
+    const entries = published.length || data.settings?.hideSamplePicks ? published
+      : spotifyProfile === spotifyProfileUrl ? publicPlaylists
+      : spotifyProfile ? [] : samplePicks.filter((entry) => shelf.kinds.includes(entry.kind));
+    if (room === "watchlist") return <Watchlist view={view} entries={entries} />;
+    return <MediaShelf shelf={shelf} entries={entries} spotifyProfile={spotifyProfile} />;
+  }
 
+  const published = data.photos.slice(0, pageSize).map(toPhoto).filter((photo): photo is GalleryPhoto => photo !== null);
+  const photos = published.length || data.settings?.hideSamplePhotos || page > 1 ? published : samplePhotos;
   return (
-    <>
-      <RestoreSection />
-      <section id="gallery" className={styles.gallery} aria-labelledby="gallery-title">
-        <SectionHeading id="gallery" title="Gallery" label="01 / Photos" Icon={HiOutlineCamera}
-          aside={<span>{String(photos.length).padStart(2, "0")} {photos.length === 1 ? "frame" : "frames"}
-            {showingSamples && " · Sample"}</span>} />
-        {photos.length ? <PhotoGallery photos={photos} /> : (
-          <div className={styles.empty}>
-            <div className={styles.focusFrame} aria-hidden="true"><i /><i /><i /><i /><HiOutlineCamera /></div>
-            <p>The first frames are on their way.</p>
-            <span>Check back for new photographs.</span>
-          </div>
-        )}
-      </section>
-
-      <div className={styles.shelves}>
-        {shelves.map((shelf) => {
-          const published = data.entries.filter((entry) => shelf.kinds.includes(entry.kind) && entry.title.trim());
-          const spotifyProfile = shelf.tone === "vinyl" ? spotifyUrl(data.settings?.spotifyProfile, "user") : undefined;
-          const entries = published.length || data.settings?.hideSamplePicks || spotifyProfile
-            ? published : samplePicks.filter((entry) => shelf.kinds.includes(entry.kind));
-          if (shelf.id === "watchlist") return <Watchlist key={shelf.id} view={view} entries={entries} />;
-          return <MediaShelf key={shelf.id} shelf={shelf} entries={entries} spotifyProfile={spotifyProfile} />;
-        })}
-      </div>
-    </>
+    <section id="gallery" className={styles.gallery} aria-labelledby="gallery-title">
+      <SectionHeading id="gallery" title="Contact sheet" label="01 / Photography" Icon={HiOutlineCamera}
+        aside={<span>{photos.length ? `Frames ${start + 1}–${start + photos.length}` : "No frames"}
+          {photos.some((photo) => photo.sample) && " · Samples"}</span>} />
+      {photos.length ? <PhotoGallery photos={photos} offset={start} /> : (
+        <div className={styles.empty}><p>The first frames are on their way.</p></div>
+      )}
+      {(page > 1 || data.photos.length > pageSize) && <nav className={roomStyles.rollNav} aria-label="Photo rolls">
+        {page > 1 && <Link prefetch={false} href={page === 2 ? "/after-hours#gallery" : `/after-hours?photoPage=${page - 1}#gallery`}>← Previous roll</Link>}
+        {data.photos.length > pageSize && <Link prefetch={false} href={`/after-hours?photoPage=${page + 1}#gallery`}>Next roll →</Link>}
+      </nav>}
+    </section>
   );
 }
 
 function DiaryPlaceholder() {
-  return (
-    <div className={styles.diaryPlaceholder} role="status">
-      <span>Loading the diary…</span>
-      <div aria-hidden="true" />
-    </div>
-  );
+  return <div className={styles.diaryPlaceholder} role="status"><span>Opening chapter…</span><div aria-hidden="true" /></div>;
 }
 
 export default async function AfterHours({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const view = parseWatchView(await searchParams);
+  const params = await searchParams;
+  const room = roomId(params.room) ?? (params.watch || params.watchPage ? "watchlist" : "gallery");
+  const chapter = rooms.find(({ id }) => id === room)!;
+  const view = parseWatchView(params);
+  const page = typeof params.photoPage === "string" && /^[1-9]\d{0,3}$/.test(params.photoPage) ? Number(params.photoPage) : 1;
   return (
-    <main className={styles.page}>
-      <header className={styles.heading}>
-        <div className={styles.eyebrow}><span /> The personal index</div>
-        <h1>After Hours<span>.</span></h1>
-        <p>Life outside the editor. The things I see, listen to, watch and read.</p>
+    <main className={`${styles.page} ${roomStyles.archive}`} data-room={room}>
+      <header className={roomStyles.masthead}>
+        <div className={roomStyles.issue}>
+          <span><i /> MAHAN MONTAZERI <span aria-hidden="true">/</span> PERSONAL ARCHIVE</span>
+          <span>INDEX / 01—04</span>
+        </div>
+        <div className={roomStyles.hero}>
+          <h1>After <em>Hours</em><span>.</span></h1>
+          <div className={roomStyles.heroNote}>
+            <span>{chapter.number} / {chapter.label}</span>
+            <p>Photographs, records, screens and pages. The good stuff outside work.</p>
+          </div>
+        </div>
+        <RoomLinks active={room} />
       </header>
-      <nav aria-label="After Hours sections" className={styles.jumps}>
-        <a href="#gallery"><HiOutlineCamera aria-hidden="true" /> Gallery <HiArrowDown aria-hidden="true" /></a>
-        {shelves.map(({ id, title, Icon }) => (
-          <a key={id} href={`#${id}`}><Icon aria-hidden="true" /> {title} <HiArrowDown aria-hidden="true" /></a>
-        ))}
-      </nav>
-
-      <Suspense fallback={<DiaryPlaceholder />}><AfterHoursContent view={view} /></Suspense>
+      <div key={room} className={roomStyles.panel}>
+        <Suspense key={`${room}-${view.filter}-${view.page}-${page}`} fallback={<DiaryPlaceholder />}>
+          <AfterHoursContent room={room} view={view} page={page} />
+        </Suspense>
+      </div>
     </main>
   );
 }

@@ -5,9 +5,10 @@ import { HiArrowLeft, HiArrowRight, HiOutlineArrowUpRight, HiXMark } from "react
 import type { GalleryPhoto } from "./photo";
 import styles from "./gallery.module.css";
 
-const batchSize = 24;
+const batchSize = 12;
 
-export default function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
+export default function PhotoGallery({ photos, offset }: { photos: GalleryPhoto[]; offset: number }) {
+  const [layout, setLayout] = useState<"sheet" | "strip">("sheet");
   const [count, setCount] = useState(batchSize);
   const [index, setIndex] = useState<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -27,9 +28,16 @@ export default function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
 
   return (
     <>
-      <ul className={styles.grid}>
+      <div className={styles.modeBar}>
+        <span className={styles.modeCaption}>FRAME INDEX <span aria-hidden="true">·</span> 35 MM</span>
+        <div className={styles.mode} role="group" aria-label="Gallery layout">
+          <button type="button" aria-pressed={layout === "sheet"} onClick={() => setLayout("sheet")}>Contact sheet</button>
+          <button type="button" aria-pressed={layout === "strip"} onClick={() => setLayout("strip")}>Filmstrip</button>
+        </div>
+      </div>
+      <ul className={`${styles.grid} ${layout === "strip" ? styles.strip : ""}`} data-layout={layout}>
         {photos.slice(0, count).map((photo, position) => (
-          <li key={photo.id} className={position === 0 ? styles.lead : undefined}>
+          <li key={photo.id} className={position % 6 === 0 ? styles.lead : undefined}>
             <button
               type="button"
               className={styles.tile}
@@ -45,8 +53,9 @@ export default function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
                 <img
                   src={photo.thumbnail}
                   srcSet={photo.sources}
-                  sizes={position === 0 ? "(min-width: 1200px) 740px, (min-width: 768px) 64vw, calc(100vw - 32px)" :
-                    "(min-width: 1200px) 360px, (min-width: 768px) 32vw, 47vw"}
+                  sizes={layout === "strip" ? "(min-width: 768px) 320px, 73vw" : position % 6 === 0 ?
+                    "(min-width: 1200px) 560px, (min-width: 768px) 49vw, calc(100vw - 32px)" :
+                    "(min-width: 1200px) 280px, (min-width: 768px) 24vw, 47vw"}
                   alt=""
                   loading={position === 0 ? "eager" : "lazy"}
                   fetchPriority={position === 0 ? "high" : "auto"}
@@ -54,6 +63,7 @@ export default function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
                 />
               </span>
               <span className={styles.photoLabel}>
+                <span className={styles.frameNumber}>{String(offset + position + 1).padStart(2, "0")}</span>
                 <span className={styles.photoMeta}>
                   <strong>{photo.title}</strong>
                   {photo.sample ? <small>Sample frame</small> : photo.date && <small>{photo.date}</small>}
@@ -65,7 +75,7 @@ export default function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
         ))}
       </ul>
       {count < photos.length && (
-        <button type="button" className={styles.more} onClick={() => setCount(count + batchSize)}>
+        <button type="button" className={styles.more} onClick={() => setCount((previous) => previous + batchSize)}>
           More photos
         </button>
       )}
@@ -92,7 +102,7 @@ export default function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
         {current && index !== null && (
           <div className={styles.viewerShell}>
             <div className={styles.viewerTop}>
-              <span>AFTER HOURS <span aria-hidden="true">/</span> {index + 1} OF {photos.length}</span>
+              <span>AFTER HOURS <span aria-hidden="true">/</span> FRAME {offset + index + 1}</span>
               <button type="button" aria-label="Close photo" onClick={() => dialog.current?.close()}>
                 <HiXMark aria-hidden="true" />
               </button>

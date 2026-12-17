@@ -47,8 +47,8 @@ export function watchPage(entries: ShelfEntry[], view: WatchView) {
 }
 
 export function watchHref(filter: WatchFilter, page = 1) {
-  const q = new URLSearchParams();
+  const q = new URLSearchParams({ room: "watchlist" });
   if (filter !== "all") q.set("watch", filter);
   if (page > 1) q.set("watchPage", String(page));
-  return "/after-hours" + (q.size ? "?" + q.toString() : "") + "#watchlist";
+  return "/after-hours?" + q.toString() + "#watchlist";
 }
