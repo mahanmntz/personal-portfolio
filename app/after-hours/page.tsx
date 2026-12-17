@@ -20,6 +20,7 @@ import { roomId, rooms, spotifyProfileUrl, type Room } from "./rooms";
 import roomStyles from "./rooms.module.css";
 import { parseWatchView, type WatchView } from "./watchlist";
 import { spotifyUrl } from "./spotify/links";
+import { publicPlaylists } from "./public-playlists";
 
 const pageSize = 24;
 
@@ -101,18 +102,19 @@ async function AfterHoursContent({ view, room, page }: { view: WatchView; room: 
       tags: ["galleryPhoto", "afterHoursEntry", "afterHoursSettings"], timeoutMs: 4000,
     });
   } catch {
+    if (shelf && room === "on-repeat") return <MediaShelf shelf={shelf} entries={[]} spotifyProfile={spotifyProfileUrl} />;
     return <div className={styles.empty} role="status">
       <p>This chapter is taking a moment.</p>
       <a href={room === "gallery" ? "/after-hours" : `/after-hours?room=${room}`}>Try again</a>
-      {room === "on-repeat" && <a href={spotifyProfileUrl} target="_blank" rel="noopener noreferrer">Open Spotify instead</a>}
     </div>;
   }
 
   if (shelf) {
     const published = data.entries.filter((entry) => shelf.kinds.includes(entry.kind) && entry.title?.trim());
     const spotifyProfile = room === "on-repeat" ? spotifyUrl(data.settings?.spotifyProfile, "user") || spotifyProfileUrl : undefined;
-    const entries = published.length || data.settings?.hideSamplePicks || spotifyProfile
-      ? published : samplePicks.filter((entry) => shelf.kinds.includes(entry.kind));
+    const entries = published.length || data.settings?.hideSamplePicks ? published
+      : spotifyProfile === spotifyProfileUrl ? publicPlaylists
+      : spotifyProfile ? [] : samplePicks.filter((entry) => shelf.kinds.includes(entry.kind));
     if (room === "watchlist") return <Watchlist view={view} entries={entries} />;
     return <MediaShelf shelf={shelf} entries={entries} spotifyProfile={spotifyProfile} />;
   }
