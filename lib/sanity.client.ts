@@ -16,13 +16,15 @@ const client = createClient(config);
 export async function sanityFetch<QueryResponse>({
   query,
   qParams = {},
+  timeoutMs = 8000,
 }: {
   query: string;
   qParams?: QueryParams;
   tags: string[];
+  timeoutMs?: number;
 }): Promise<QueryResponse> {
   return client.fetch<QueryResponse>(query, qParams, {
     cache: "no-store",
-    signal: AbortSignal.timeout(8000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
 }
