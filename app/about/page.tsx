@@ -82,13 +82,13 @@ export default async function About() {
                 <div className="flex flex-col text-center gap-y-4">
                   <div className="flex items-center gap-x-3">
                     <RefLink
-                      href="https://flowcv.com/resume/libclrcwjv"
+                      href="https://drive.google.com/file/d/14zfyLkZIXMrZveKrpsexpX5DHiKkvVFE/view"
                       className="flex items-center justify-center text-center gap-x-2 basis-[90%] dark:bg-primary-bg bg-zinc-100 border border-transparent dark:hover:border-zinc-700 hover:border-zinc-200 rounded-md py-2 text-lg font-incognito font-semibold"
                     >
                       View Résumé <BiLinkExternal className="text-base" />
                     </RefLink>
                     <a
-                      href={`${profile?.resumeURL}?dl=${profile?.fullName}-resume.pdf`}
+                      href="https://drive.google.com/uc?export=download&id=14zfyLkZIXMrZveKrpsexpX5DHiKkvVFE"
                       className="flex items-center justify-center text-center dark:text-primary-color text-secondary-color hover:underline basis-[10%] dark:bg-primary-bg bg-zinc-100 border border-transparent dark:hover:border-zinc-700 hover:border-zinc-200 rounded-md py-3 text-lg"
                       title="Download Resume"
                     >
