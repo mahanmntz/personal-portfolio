@@ -1,7 +1,7 @@
 // Same-origin renditions of already-public portfolio images, keyed by the exact asset path.
 const localAssets: Record<string, string> = {
   "/images/jcqmv8tv/production/3aab68bede16f75a409540bca301daf9e6b97bc6-1024x1024.png": "/portfolio-speedconnect.webp",
-  "/images/jcqmv8tv/production/f182e90a70291e77aae277279606a537838d4c94-960x960.png": "/portfolio-studo.webp",
+  "/images/jcqmv8tv/production/f182e90a70291e77aae277279606a537838d4c94-960x960.png": "/studo-brand.webp",
   "/images/jcqmv8tv/production/c7115385b33fed649b51544459d4dc1a606b9a3d-1024x1024.png": "/portfolio-montify.webp",
   "/images/jcqmv8tv/production/32a4824e13c990e374ba9703dc8b936d808ca3a2-72x72.png": "/portfolio-varyasvc.webp",
   "/images/jcqmv8tv/production/43decaabd652269a26e9f2579d38d7fabde83262-640x640.png": "/portfolio-tebnegar.webp",
