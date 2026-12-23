@@ -123,7 +123,7 @@
 }
 
 @media(prefers-reduced-motion:no-preference){
-  .panel > section { animation:room-slide 280ms cubic-bezier(.2,.8,.2,1) both; }
+  .panel > section { animation:room-slide 420ms cubic-bezier(.2,.8,.2,1) both; }
   @keyframes room-slide { from{opacity:.42;transform:translateX(var(--navigation-x,18px)) scale(.994)}to{opacity:1;transform:none} }
   .chapters[aria-busy="true"] { opacity:.82;transition:opacity .15s ease; }
 }
