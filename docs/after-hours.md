@@ -58,6 +58,8 @@ Create an **After Hours Pick → Playlist** with the public playlist link. Click
 **Get Spotify preview** to save Spotify's real title and thumbnail, then
 publish the pick. The Studio requires a title so the entry remains editable
 even if Spotify's preview is unavailable. A manual cover takes precedence.
+In **After Hours Settings → Pinned Spotify playlists**, select the public records to pin and publish. For custom picks, enable **Pin playlist** on the pick and set its display order. Matching public records are overridden by your published pick; other records remain available unless **Hide sample picks** is enabled.
+
 The site makes no Spotify API request on page view. A visitor may explicitly open or close the embedded playlist player.
 This is a curated list: a profile URL alone does not import every playlist.
 Private playlists and account authorization are not required or collected.
@@ -68,7 +70,7 @@ image rights before publishing, especially for non-free posters.
 
 ## Use the watch log with a large collection
 
-Films and series share one compact artwork grid. The public Watchlist loads
+Films and series are grouped into separate compact poster walls. The starter watchlist shows ten ranked examples in each group; these are not a record of Mahan's actual viewing or ratings. The public Watchlist loads
 32 thumbnails per page and filters by **All**, **Watching**, **Watched** or
 **To watch**. Filters and pagination have shareable URLs.
 
@@ -80,4 +82,4 @@ Older entries without a status still appear in **All**.
 
 ## Browse the archive
 
-The desktop launcher becomes a compact dock on mobile. The Gallery supports Tidy, Scatter and Filmstrip; Bookshelf supports Tidy and Scatter, all without changing the actual published order. The listening desk selects public records and offers previous, next, shuffle and an opt-in Spotify player. The film grid retains status filters and pagination. No forced unlock or additional login is required.
+The desktop launcher becomes a compact dock on mobile. The Gallery supports Tidy, Scatter and Filmstrip; Bookshelf shows one complete cover wall (16 example books until real books are published), all without changing the actual published order. The listening desk has responsive five-button controls, pinned records first, art loading placeholders and a graceful unavailable-art fallback. It selects public records and offers previous, next, shuffle and an opt-in Spotify player. The film grid retains status filters and pagination. No forced unlock or additional login is required.

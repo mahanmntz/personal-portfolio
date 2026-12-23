@@ -75,3 +75,20 @@
   .chapters[aria-busy="true"] a[aria-current] .chapterLight { animation:cue 650ms ease-in-out infinite alternate; }
   @keyframes cue { to { opacity:.2; } }
 }
+
+.desktop { grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); }
+.chapterTitle { font-size:.98rem; }
+.chapterNumber,.dockLabel { font-size:.7rem; }
+.sidebarNote { font-size:.84rem; }
+.panel { padding:clamp(.85rem,2.2vw,1.8rem); }
+.heroNote { font-size:1rem; max-width:22rem; }
+.windowBar { font-size:.75rem; }
+@media(max-width:900px) {
+  .desktop { grid-template-columns:minmax(0,1fr); }
+  .dockLabel,.sidebarNote,.chapterNumber,.chapterLight { display:none; }
+  .chapters { grid-template-columns:repeat(4,minmax(0,1fr)); gap:.25rem; padding:.3rem; border:1px solid var(--line); border-radius:.7rem; background:var(--paper); }
+  .chapters a { grid-template-columns:1fr; justify-items:center; gap:.25rem; padding:.35rem .05rem; min-height:4.1rem; }
+  .chapterIcon { width:2.15rem;height:2.15rem; border:0;background:transparent; }
+  .chapterTitle { font-size:clamp(.69rem,2.9vw,.95rem); }
+}
+@media(max-width:480px) { .panel { padding:.65rem; } .heroNote { font-size:.9rem; } }

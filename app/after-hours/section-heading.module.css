@@ -27,3 +27,5 @@
 .kicker { display: flex; align-items: center; gap: .42rem; }
 .kicker svg { width: .94rem; height: .94rem; color: var(--accent); }
 .aside { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
+.header h2 { font-size:clamp(1.85rem,3.5vw,2.8rem); }
+.kicker,.aside > span { font-size:.73rem; }

@@ -196,3 +196,10 @@
 @media (min-width:768px) {
   .grid[data-layout="sheet"] .crop { height:clamp(9rem,16vw,13rem); aspect-ratio:auto; }
 }
+
+/* Give the archive an independent, larger canvas without changing site navigation. */
+.page { width:min(calc(100% - 24px), 88rem); }
+.viewerImage { position:relative; }
+@media (min-width:768px) { .page { width:min(calc(100% - 64px), 88rem); } }
+@media (max-width:767px) { .page { padding-bottom:7rem; } }
+.crop { position:relative; }

@@ -20,6 +20,7 @@ export type ShelfEntry = {
   title: string;
   detail?: string;
   rank?: number;
+  pinned?: boolean;
   createdAt?: string;
   watchStatus?: string;
   watchDate?: string;

@@ -6,6 +6,7 @@ import type { ShelfEntry } from "./photo";
 import { watchHref, watchPage, watchState, watchStates, type WatchView } from "./watchlist";
 import styles from "./watchlist.module.css";
 import SectionHeading from "./SectionHeading";
+import Artwork from "./Artwork";
 
 function https(value?: string) {
   try {
@@ -30,7 +31,7 @@ function ScreenTile({ entry }: { entry: ShelfEntry }) {
   const releaseYear = match?.metadata?.match(/\b(?:19|20)\d{2}\b/)?.[0];
   const label = [
     kind,
-    releaseYear,
+    releaseYear || entry.detail?.match(/\b(?:19|20)\d{2}\b/)?.[0],
     entry.watchDate && !entry.sample && status !== "queued" ? entry.watchDate : undefined,
   ].filter(Boolean).join(" · ");
   const content = (
@@ -38,9 +39,9 @@ function ScreenTile({ entry }: { entry: ShelfEntry }) {
       <span className={styles.cover}>
         <Icon className={styles.placeholder} aria-hidden="true" />
         {cover && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={cover} alt="" width={240} height={360} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+          <Artwork key={cover} src={cover} alt="" width={240} height={360} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
         )}
+        {entry.rank && entry.rank <= 10 && <span className={styles.rank} aria-label={`Rank ${entry.rank}`}>#{String(entry.rank).padStart(2, "0")}</span>}
         {pill && <span className={styles.badge} data-state={status}>{pill}</span>}
       </span>
       <span className={styles.title}><span className={styles.titleText} title={entry.title}>{entry.title}</span>
@@ -71,9 +72,14 @@ export default function Watchlist({ entries, view }: { entries: ShelfEntry[]; vi
         ))}
       </nav>
       {items.length ? (
-        <ul className={styles.grid}>
-          {items.map((entry) => <ScreenTile key={entry.id} entry={entry} />)}
-        </ul>
+        (["film", "series"] as const).map((kind) => {
+          const group = items.filter((entry) => entry.kind === kind);
+          if (!group.length) return null;
+          return <div key={kind} className={styles.collection}>
+            <div className={styles.collectionHeading}><h3>{kind === "film" ? "Films" : "Series"}</h3><span>{group.some((entry) => entry.sample) ? "Curated sample ranking" : "Screen archive"}</span></div>
+            <ul className={styles.grid}>{group.map((entry) => <ScreenTile key={entry.id} entry={entry} />)}</ul>
+          </div>;
+        })
       ) : <p className={styles.empty}>{total ? "Nothing in this list yet." : "No films or series logged yet."}</p>}
       {pages > 1 && (
         <nav aria-label="Watchlist pages" className={styles.pagination}>
@@ -88,6 +94,7 @@ export default function Watchlist({ entries, view }: { entries: ShelfEntry[]; vi
           </div>
         </nav>
       )}
+      {items.some((item) => item.sample) && <p className={styles.meta}>Example rankings only · Film artwork via Wikipedia, series artwork via TVmaze.</p>}
       {items.some((item) => pickCatalogMatch(item.catalogMatch, item.kind)?.provider === "tmdb") &&
         <p className={styles.meta}>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>}
     </section>

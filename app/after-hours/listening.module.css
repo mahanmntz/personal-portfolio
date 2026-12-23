@@ -35,3 +35,30 @@
 @media(prefers-reduced-motion:no-preference) { .label img{animation:record-in 230ms ease-out;} @keyframes record-in{from{opacity:.4;}} }
 
 .recordNote { font-size:.76rem; color:var(--soft); white-space:pre-line; overflow-wrap:anywhere; }
+
+/* Five aligned controls, no stranded Spotify button on phone widths. */
+.desk { grid-template-columns:minmax(0,1fr); gap:1rem; container-type:inline-size; }
+.deck { padding:clamp(.65rem,2vw,1.35rem); }
+.deckTop,.queueHeader { font-size:.72rem; }
+.recordBody { grid-template-columns:minmax(0,1fr); padding:1.35rem .1rem 1rem; }
+.vinyl { width:clamp(7.2rem,35cqw,13rem); }
+.track h3 { font-size:clamp(1.25rem,3.2cqw,2rem); }
+.track > span,.recordNote { font-size:.9rem; }
+.track small { font-size:.74rem; }
+.buttons { display:grid; grid-template-columns:repeat(1,minmax(0,1fr)) minmax(0,1.75fr) repeat(3,minmax(0,1fr)); gap:.3rem; max-width:30rem; margin:auto; }
+.buttons button,.buttons a { min-width:0; width:100%; min-height:44px; }
+.buttons .listen { padding-inline:.15rem; font-size:.78rem; white-space:nowrap; }
+.buttons .listen svg { flex:none; }
+.embed { min-width:0; }
+.embed iframe { width:100%; max-width:100%; }
+.embed a { font-size:.82rem; }
+.queueTitle { font-size:.91rem; }
+.queue ul { max-height:29rem; }
+.queueGroup { padding:.55rem .45rem .35rem; color:var(--accent); font:650 .69rem/1.4 var(--mono); letter-spacing:.08em; }
+@container (min-width:460px) {
+  .recordBody { grid-template-columns:auto minmax(0,1fr); text-align:left; justify-items:start; align-items:center; gap:1.3rem; }
+  .track { text-align:left; }
+  .vinyl { width:clamp(9rem,33cqw,13rem); }
+}
+@media (min-width:1150px) { .desk { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); } }
+@media(max-width:365px) { .buttons .listen svg { display:none; } .deckTop { font-size:.61rem; } .queue button { gap:.35rem; } }

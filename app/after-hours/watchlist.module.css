@@ -109,3 +109,12 @@ a.card:hover .title { text-decoration: underline; text-underline-offset: .14em; 
 @media (min-width: 1100px) { .grid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 .cover { aspect-ratio: 2 / 3; border-radius:.3rem; }
 @media (min-width: 1100px) { .grid { grid-template-columns:repeat(6,minmax(0,1fr)); } }
+
+.collection + .collection { margin-top:1.75rem; }
+.collectionHeading { display:flex; justify-content:space-between; align-items:baseline; gap:.45rem; padding:.55rem 0 .6rem; margin-bottom:.6rem; border-bottom:1px solid var(--line); }
+.collectionHeading h3 { font-weight:700; font-size:1.25rem; }
+.collectionHeading > span { color:var(--soft); font:500 .66rem/1.4 var(--mono); text-align:right; }
+.rank { position:absolute; inset:.3rem auto auto .3rem; color:#fff; background:#191b23e8; padding:.25rem .35rem; border-radius:.25rem; font:700 .7rem/1 var(--mono); }
+.title { font-size:clamp(.77rem,1.25vw,.95rem); }
+.meta { font-size:.73rem; }
+.toolbar a { font-size:.84rem; min-height:44px; }
