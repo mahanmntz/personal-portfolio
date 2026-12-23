@@ -11,7 +11,7 @@ import { Slide } from "../animation/Slide";
 import { sanityFetch } from "@/lib/sanity.client";
 import RefLink from "../components/shared/RefLink";
 import NextPage from "../components/shared/NextPage";
-import Typewriter from "../animation/Typewriter";
+
 
 export const metadata: Metadata = {
   title: "About | Mahan Montazeri",
@@ -40,12 +40,9 @@ export default async function About() {
         <section className="relative grid lg:grid-cols-custom grid-cols-1 gap-x-6 justify-items-center">
           <div className="order-2 lg:order-none">
             <Slide>
-              <h1 className="font-incognito font-semibold tracking-tight sm:text-5xl text-3xl lg:leading-tight basis-1/2 mb-8">
-                <Typewriter
-                  text={`I'm ${profile?.fullName ?? "John Doe"}. I live in ${
-                    profile?.location ?? "'X'"
-                  }, where I build the future.`}
-                />
+              <h1 className="font-incognito font-semibold tracking-tight sm:text-5xl text-3xl lg:leading-tight basis-1/2 mb-6">
+                Hi, I’m {profile?.fullName ?? "Mahan Montazeri"}.
+                <span className="block mt-3 text-lg sm:text-2xl font-medium leading-snug tracking-normal text-zinc-600 dark:text-zinc-400">Software engineer, building useful products and reliable systems.</span>
               </h1>
 
               <div className="dark:text-zinc-400 text-zinc-600 leading-relaxed">
@@ -66,7 +63,7 @@ export default async function About() {
               <div className="sticky top-10">
                 {profile?.profileImage?.image ? (
                   <Image
-                    className="rounded-2xl mb-4 object-cover max-h-96 min-h-96 bg-top transition-transform duration-300 ease-out md:hover:scale-[1.05] md:hover:-rotate-2"
+                    className="rounded-2xl mb-4 object-cover max-h-96 w-full aspect-square bg-top transition-transform duration-300 ease-out md:hover:scale-[1.05] md:hover:-rotate-2"
                     src={sanityThumbnail(profile?.profileImage?.image, 800)}
                     width={400}
                     height={400}
@@ -76,7 +73,7 @@ export default async function About() {
                     priority
                   />
                 ) : (
-                  <div className="h-96 w-[400px] bg-zinc-500 mb-4"></div>
+                  <div className="aspect-square w-full max-w-[400px] bg-zinc-500 mb-4"></div>
                 )}
 
                 <div className="flex flex-col text-center gap-y-4">
