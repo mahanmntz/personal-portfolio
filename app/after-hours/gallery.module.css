@@ -192,3 +192,7 @@
 @media (min-width:768px) { .grid.scatter { grid-template-columns:repeat(3,minmax(0,1fr)); padding:1.5rem 1rem; gap:1.35rem 1rem; } .grid.scatter > li:only-child { grid-column:auto; } }
 @media (prefers-reduced-motion:no-preference) { .scatter > li { animation:scatter-in 270ms ease-out both; } @keyframes scatter-in { from{opacity:.55; translate:0 8px;} } }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) { .scatter > li { transition:transform 200ms ease; } .scatter > li:hover { transform:rotate(0) translateY(-3px); z-index:1; } }
+/* Align the contact-sheet image edges when a wide frame shares a row. */
+@media (min-width:768px) {
+  .grid[data-layout="sheet"] .crop { height:clamp(9rem,16vw,13rem); aspect-ratio:auto; }
+}

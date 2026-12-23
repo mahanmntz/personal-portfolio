@@ -8,7 +8,7 @@ import styles from "./gallery.module.css";
 const batchSize = 12;
 
 export default function PhotoGallery({ photos, offset }: { photos: GalleryPhoto[]; offset: number }) {
-  const [layout, setLayout] = useState<"sheet" | "scatter" | "strip">("sheet");
+  const [layout, setLayout] = useState<"sheet" | "scatter" | "strip">("scatter");
   const [count, setCount] = useState(batchSize);
   const [index, setIndex] = useState<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
