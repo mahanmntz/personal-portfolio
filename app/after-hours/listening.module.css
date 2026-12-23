@@ -4,7 +4,7 @@
 .deckTop,.queueHeader { display:flex; justify-content:space-between; align-items:center; gap:.5rem; color:var(--soft); font:600 .59rem/1.4 var(--mono); letter-spacing:.07em; }
 .deckTop i { display:inline-block; width:.38rem; height:.38rem; border-radius:50%; background:var(--accent); margin-inline-end:.18rem; }
 .recordBody { display:grid; justify-items:center; gap:.75rem; padding:1rem .15rem .85rem; }
-.vinyl { aspect-ratio:1; width:min(100%,11.5rem); display:grid; place-items:center; border-radius:50%; background:radial-gradient(circle,#191d1a 0 25%,transparent 26%),repeating-radial-gradient(circle,#212522 0 2px,#343a34 3px 4px); box-shadow:0 7px 16px #0003; }
+.vinyl { aspect-ratio:1; width:min(100%,11.5rem); display:grid; place-items:center; border-radius:50%; background:radial-gradient(circle,#201b29 0 25%,transparent 26%),repeating-radial-gradient(circle,#262031 0 2px,#3c324b 3px 4px); box-shadow:0 7px 16px #0003; }
 .label { position:relative; display:grid; place-items:center; width:48%; height:48%; border-radius:50%; overflow:hidden; color:var(--accent); background:var(--window); font-size:1.65rem; }
 .label img,.miniArt img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .track { text-align:center; min-width:0; display:grid; gap:.25rem; }
@@ -68,3 +68,11 @@
   .vinyl { width:clamp(8.8rem,44cqw,12.5rem); }
   .queue ul { max-height:26rem; }
 }
+
+.deckTop,.queueHeader { font-size:.8rem; }
+.queueTitle { font-size:1rem; }
+.queue button { min-height:3.55rem; }
+.queue ul { max-height:34rem; }
+.track h3 { font-size:clamp(1.5rem,3.2cqw,2.3rem); }
+@container (min-width:460px) { .vinyl { width:clamp(9rem,32cqw,15rem); } }
+@media(max-width:480px) { .deckTop,.queueHeader { font-size:.7rem; } .queue ul { max-height:29rem; } }

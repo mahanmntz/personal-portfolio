@@ -1,12 +1,12 @@
 .shelf {
-  --shelf-ink: #215c43;
-  --shelf-base: #e4ece4;
+  --shelf-ink: #7043c4;
+  --shelf-base: #f3f0f8;
   min-width: 0;
   scroll-margin-top: 1.25rem;
 }
-.shelf[data-tone="paper"] { --shelf-ink: #75431d; --shelf-base: #efe6da; }
-:global(.dark) .shelf { --shelf-ink: #a0e2be; --shelf-base: #293b33; }
-:global(.dark) .shelf[data-tone="paper"] { --shelf-ink: #f1c9a0; --shelf-base: #3d302a; }
+.shelf[data-tone="paper"] { --shelf-ink: #7043c4; --shelf-base: #f3f0f8; }
+:global(.dark) .shelf { --shelf-ink: #c7a7ff; --shelf-base: #292431; }
+:global(.dark) .shelf[data-tone="paper"] { --shelf-ink: #c7a7ff; --shelf-base: #292431; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem clamp(.5rem, 1.4vw, .95rem); }
 .card { min-width: 0; }
 .art {
@@ -102,3 +102,7 @@
 @media(min-width:1000px){.bookWall{grid-template-columns:repeat(5,minmax(0,1fr));}}
 @media(max-width:480px){.bookDetail{grid-template-columns:1fr;padding:2rem 1.1rem 1.1rem;}.detailArt{width:min(55%,12rem);justify-self:center;}}
 @media(prefers-reduced-motion:no-preference){.bookDialog[open]{animation:bookDetails .24s cubic-bezier(.2,.8,.2,1) both;}@keyframes bookDetails{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}}
+
+.bookButton .copy strong { font-size:.97rem; }
+.bookButton .copy > span { font-size:.82rem; }
+@media(max-width:559px){.bookWall{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;}}

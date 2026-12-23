@@ -71,7 +71,7 @@
 .crop img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .photoLabel { display: flex; min-width: 0; gap: .5rem; align-items: center; justify-content: space-between; padding: .75rem .8rem; width: 100%; }
 .photoMeta { min-width: 0; display: grid; gap: .1rem; }
-.photoMeta strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .88rem; font-weight: 650; }
+.photoMeta strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .100rem; font-weight: 650; }
 .photoMeta small { color: var(--soft); font-size: .73rem; }
 .openIcon { color: var(--accent); display: grid; flex: none; place-items: center; }
 .more { display: block; margin: 1.5rem auto 0; border: 1px solid var(--line); padding: .7rem 1.2rem; border-radius: 999px; font-size: .875rem; }
@@ -198,12 +198,17 @@
 }
 
 /* Give the archive an independent, larger canvas without changing site navigation. */
-.page { width:min(calc(100% - 24px), 88rem); }
+.page { width:min(calc(100% - 24px), 100rem); }
 .viewerImage { position:relative; }
-@media (min-width:768px) { .page { width:min(calc(100% - 64px), 88rem); } }
+@media (min-width:768px) { .page { width:min(calc(100% - 64px), 100rem); } }
 @media (max-width:767px) { .page { padding-bottom:7rem; } }
 .crop { position:relative; }
 @media(max-width:900px) {
   .page { width:calc(100% - 20px); }
   .scatter { padding:.7rem .3rem .8rem; gap:1rem .65rem; }
 }
+
+.photoMeta strong { font-size:.9rem; }
+.photoMeta small { font-size:.75rem; }
+@media (min-width:768px) { .grid[data-layout="sheet"] .crop { height:clamp(12rem,18vw,18rem); } }
+@media (max-width:480px) { .tile { padding:.25rem; } .photoLabel { padding:.55rem .2rem; } }
