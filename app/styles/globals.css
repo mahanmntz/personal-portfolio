@@ -273,3 +273,10 @@ html[data-nav-direction="back"] { --navigation-x:-22px; }
   .portfolio-page-enter { animation:portfolio-route-in 280ms cubic-bezier(.2,.8,.2,1) both; }
   .portfolio-section-enter { animation:none; }
 }
+
+/* The whole contribution calendar fits its panel, including narrow phones.
+   Override the calendar library's internal horizontal scroller. */
+.portfolio-fit-graph .react-activity-calendar { width: 100%; min-width: 0; }
+.portfolio-fit-graph .react-activity-calendar__scroll-container { overflow: visible; }
+.portfolio-fit-graph .react-activity-calendar__calendar { max-width: 100%; height: auto; }
+.portfolio-fit-graph .react-activity-calendar__footer { white-space: normal; }
