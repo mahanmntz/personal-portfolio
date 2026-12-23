@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import ActivityCalendar, { type Activity } from "react-activity-calendar";
 import { github } from "@/app/data/contribution-graph-theme";
@@ -33,7 +33,8 @@ export default function ContributionGraph({initial, asOf}: {initial?: Activity[]
   const [calendarYear, setCalendarYear] = useState<number>();
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result>();
-  const [isMobile, setIsMobile] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [graphWidth, setGraphWidth] = useState(0);
   const { resolvedTheme } = useTheme();
   const colorScheme =
     resolvedTheme === "dark" || resolvedTheme === "light"
@@ -48,11 +49,14 @@ export default function ContributionGraph({initial, asOf}: {initial?: Activity[]
   const requestKey = `${username}:${year}:${attempt}`;
 
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 768px)");
-    const update = () => setIsMobile(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
+    const panel = panelRef.current;
+    if (!panel) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const inset = window.matchMedia("(min-width: 768px)").matches ? 66 : 34;
+      setGraphWidth(Math.max(0, entry.contentRect.width - inset));
+    });
+    observer.observe(panel);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -115,9 +119,16 @@ export default function ContributionGraph({initial, asOf}: {initial?: Activity[]
   const current = result?.key === requestKey ? result : year === "last" && initial?.length ? {key:requestKey,data:initial,total:initial.reduce((sum,row)=>sum+row.count,0),asOf} : undefined;
   const panel = "w-full min-w-0 rounded-lg border border-zinc-200 bg-secondary-bg p-4 dark:border-zinc-800 dark:bg-primary-bg md:p-8";
 
+  // Size the graph to its actual panel, not the viewport. Reserve enough width
+  // for any year (including a partial week on both ends).
+  const compact = graphWidth < 640;
+  const step = graphWidth ? Math.min(17, Math.max(2, (graphWidth - (compact ? 0 : 44)) / 55)) : 5;
+  const gap = Math.max(0.75, Math.min(4, step * .23));
+  const months = ["Jan", "", "Mar", "", "May", "", "Jul", "", "Sep", "", "Nov", ""];
+
   return (
     <div className="flex min-w-0 flex-col gap-4 xl:flex-row">
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1" ref={panelRef}>
         {!current ? (
           <ContributionGraphPlaceholder />
         ) : "error" in current ? (
@@ -134,26 +145,28 @@ export default function ContributionGraph({initial, asOf}: {initial?: Activity[]
         ) : !current.data.length ? (
           <p role="status" className={panel}>No GitHub activity for this period.</p>
         ) : (
-          <div className={`no-scrollbar max-w-full overflow-x-auto ${panel}`} data-no-page-swipe>
+          <div className={`max-w-full portfolio-fit-graph ${panel}`}>
             {current.asOf && <p className="mb-2 text-xs text-zinc-500 dark:text-zinc-400">Last verified: {current.asOf}</p>}
             <ActivityCalendar
               data={current.data}
               totalCount={current.total}
               labels={{
                 totalCount: `{{count}} contributions in ${year === "last" ? "the last year" : year}`,
+                ...(compact ? { months } : {}),
               }}
               theme={github}
               colorScheme={colorScheme}
-              blockSize={isMobile ? 11 : 13}
-              blockMargin={isMobile ? 3 : 4}
-              fontSize={isMobile ? 12 : 14}
-              showWeekdayLabels={!isMobile}
-              hideColorLegend={isMobile}
+              blockSize={Math.max(1, step - gap)}
+              blockMargin={gap}
+              blockRadius={Math.min(2, (step - gap) / 4)}
+              fontSize={compact ? 11 : 13}
+              showWeekdayLabels={!compact}
+              hideColorLegend={compact}
             />
           </div>
         )}
       </div>
-      <div className="no-scrollbar flex shrink-0 flex-nowrap gap-2 overflow-x-auto pb-1 xl:flex-col xl:overflow-visible xl:pb-0">
+      <div className="flex shrink-0 flex-wrap gap-2 xl:flex-col">
         <button type="button" aria-pressed={!calendarYear} onClick={() => setCalendarYear(undefined)}
           className={`shrink-0 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium ${!calendarYear ? "bg-secondary-color text-white" : "dark:bg-primary-bg bg-zinc-50"}`}>Last 12 months</button>
         {years.map((buttonYear) => (

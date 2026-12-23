@@ -4,7 +4,7 @@ import type { JobType } from "@/types";
 import { Slide } from "../../animation/Slide";
 import RefLink from "../shared/RefLink";
 import EmptyState from "../shared/EmptyState";
-import { RiBriefcase3Fill } from "react-icons/ri";
+import { RiBriefcase3Fill, RiBuilding4Line, RiBookOpenLine } from "react-icons/ri";
 import ScrambleText from "../../animation/ScrambleText";
 
 // CV-backed public entries until each company is published in Studio.
@@ -12,7 +12,7 @@ const cvJobs: JobType[] = [
   { _id: "cv-arzhan", name: "Arzhan Groups", jobTitle: "Full-stack software engineering", startDate: "2026-10-01", endDate: "", logo: "", url: "https://zeebara.ir", description: "Develops product features with TypeScript, Node.js, Express, MongoDB and Next.js for salon booking and management. Improves API performance, application security and AI workflows." },
   { _id: "cv-mila", name: "Mila’s Journey", jobTitle: "Backend engineering", startDate: "2026-09-01", endDate: "", logo: "", url: "", description: "Builds authentication, order and payment services using NestJS, including asynchronous print-render processing with BullMQ and S3 storage." },
   { _id: "cv-studo", name: "Studo", jobTitle: "Technical leadership & backend engineering", startDate: "2026-05-01", endDate: "", logo: "/portfolio-studo.webp", url: "https://studoux.ir", description: "Leads a four-person team building focus tracking and layered REST services. Develops Redis-backed authentication, real-time features and Flutter/web integrations." },
-  { _id: "cv-freelance", name: "Freelance", jobTitle: "Software engineering", startDate: "2024-07-01", endDate: "2026-10-01", logo: "", url: "", description: "Designed and deployed modular APIs and microservices in Go, TypeScript and Python, using Docker/Linux and integration testing." },
+  { _id: "cv-freelance", name: "Freelance", jobTitle: "Software engineering", startDate: "2024-07-01", endDate: "2026-10-01", logo: "/experience-freelance.svg", url: "", description: "Designed and deployed modular APIs and microservices in Go, TypeScript and Python, using Docker/Linux and integration testing." },
 ];
 const key = (name: string) => name.toLowerCase().replace(/[^a-z]/g, "");
 const same = (a: string, b: string) => {
@@ -49,8 +49,11 @@ export default function Job({ jobs }: { jobs: JobType[] }) {
                   href={job.url}
                   className="grid place-items-center min-h-[72px] min-w-[72px] shrink-0 relative"
                 >
-                  <LogoImage src={job.logo ? sanityThumbnail(job.logo, 100) : undefined}
-                    name={job.name} size={54} />
+                  <LogoImage key={job.logo || job._id} src={job.logo ? sanityThumbnail(job.logo, 100) : undefined}
+                    name={job.name} size={54} eager
+                    fallback={key(job.name).includes("arzhan") ? <RiBuilding4Line className="h-9 w-9" /> :
+                      key(job.name).includes("mila") ? <RiBookOpenLine className="h-9 w-9" /> :
+                      <RiBriefcase3Fill className="h-9 w-9" />} />
                 </RefLink>
                 <div className="flex flex-col items-start">
                   <h3 className="text-xl font-semibold">{job.name}</h3>
