@@ -71,6 +71,12 @@ export default defineType({
       ],
     }),
     defineField({
+      name: "pinned", title: "Pin playlist", type: "boolean",
+      description: "Pinned playlists stay at the top of the record crate, in display order.",
+      hidden: ({ document }) => document?.kind !== "playlist",
+      initialValue: false,
+    }),
+    defineField({
       name: "watchStatus", title: "Watch status", type: "string",
       hidden: ({ document }) => document?.kind !== "film" && document?.kind !== "series",
       options: { list: watchStates.map(({ title, value }) => ({ title, value })) },
