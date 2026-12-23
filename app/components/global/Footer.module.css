@@ -50,7 +50,7 @@
 .group { min-width: 0; }
 .group ul { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(.65rem, 1.6vw, 1.15rem); }
 .group a { display: inline-flex; align-items: center; min-height: 2.75rem; gap: .25rem; font-size: .8rem; }
-.group a span { color: var(--footer-accent); }
+.group a svg { width:1.05rem;height:1.05rem;flex:none; }
 .footer a { text-underline-offset: .24em; }
 .footer a:hover { color: var(--footer-accent); text-decoration: underline; }
 .footer a:focus-visible { outline: 2px solid var(--footer-accent); outline-offset: 4px; border-radius: .2rem; }

@@ -2,12 +2,9 @@ import Link from "next/link";
 import { navLinks } from "@/app/data/nav";
 import UnmountStudio from "./Unmount";
 import styles from "./Footer.module.css";
+import { socialLinks } from "@/app/data/social";
 
-const elsewhere = [
-  { title: "GitHub", href: "https://github.com/mahanmntz" },
-  { title: "LinkedIn", href: "https://linkedin.com/in/mahanmntz" },
-  { title: "Instagram", href: "https://instagram.com/mahanmntz" },
-];
+const elsewhere = socialLinks.filter(({ name }) => ["GitHub", "LinkedIn", "Instagram", "X"].includes(name));
 
 const colophon = [
   { title: "Next.js", href: "https://nextjs.org" },
@@ -36,9 +33,9 @@ export default function Footer() {
             </nav>
             <nav aria-label="Social profiles" className={styles.group}>
               <ul>
-                {elsewhere.map(({ title, href }) => (
-                  <li key={href}>
-                    <a href={href}>{title} <span aria-hidden="true">↗</span></a>
+                {elsewhere.map(({ name, url, icon: Icon }) => (
+                  <li key={url}>
+                    <a href={url} target="_blank" rel="noopener noreferrer"><Icon aria-hidden="true" /> {name}</a>
                   </li>
                 ))}
               </ul>

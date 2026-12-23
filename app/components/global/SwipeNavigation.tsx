@@ -2,114 +2,71 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { navLinks } from "@/app/data/nav";
+import { roomHref, rooms, roomId } from "@/app/after-hours/rooms";
 
-// Swipe left/right between pages. Touch fires *during* the move (snappy and
-// reliable on mobile); mouse drag fires on release.
 export default function SwipeNavigation() {
   const pathname = usePathname();
   const router = useRouter();
-
   useEffect(() => {
     if (pathname.startsWith("/studio")) return;
+    let start: { x: number; y: number; id: number; room: boolean } | undefined;
+    let horizontal = false;
+    let lastNavigation = 0;
 
-    let startX = 0;
-    let startY = 0;
-    let active = false;
-    let fired = false;
-
-    const startsInScrollableX = (target: EventTarget | null) => {
-      if (target instanceof Element && target.closest("dialog[open]")) return true;
-      let el = target as HTMLElement | null;
-      while (el && el !== document.body) {
+    const blocked = (target: EventTarget | null) => {
+      if (!(target instanceof Element)) return true;
+      if (target.closest("dialog[open],input,textarea,select,button,iframe,[contenteditable=true],[data-no-page-swipe]")) return true;
+      for (let el: Element | null = target; el && el !== document.body; el = el.parentElement) {
         const style = window.getComputedStyle(el);
-        if (
-          el.scrollWidth > el.clientWidth + 4 &&
-          /(auto|scroll)/.test(style.overflowX)
-        ) {
-          return true;
-        }
-        el = el.parentElement;
+        if (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(style.overflowX)) return true;
       }
       return false;
     };
 
-    const navigate = (dx: number) => {
-      const index = navLinks.findIndex((l) =>
-        l.href === "/" ? pathname === "/" : pathname.startsWith(l.href)
-      );
-      if (index === -1) return;
-      if (dx < 0 && index < navLinks.length - 1) {
-        router.push(navLinks[index + 1].href);
-      } else if (dx > 0 && index > 0) {
-        router.push(navLinks[index - 1].href);
+    const onStart = (event: TouchEvent) => {
+      start = undefined; horizontal = false;
+      if (!window.matchMedia("(max-width: 767px)").matches || event.touches.length !== 1 || blocked(event.target)) return;
+      const t = event.touches[0];
+      // Leave Safari's system back/forward edge gestures intact.
+      if (t.clientX < 22 || t.clientX > innerWidth - 22) return;
+      start = { x: t.clientX, y: t.clientY, id: t.identifier, room: event.target instanceof Element && !!event.target.closest("[data-room]") };
+    };
+    const onMove = (event: TouchEvent) => {
+      if (!start || event.touches.length !== 1) { start = undefined; return; }
+      const t = event.touches[0];
+      if (t.identifier !== start.id) { start = undefined; return; }
+      const dx = Math.abs(t.clientX - start.x), dy = Math.abs(t.clientY - start.y);
+      if (!horizontal && dy > 14 && dy > dx) { start = undefined; return; }
+      if (dx > 18 && dx > dy * 1.45) horizontal = true;
+      if (horizontal && event.cancelable) event.preventDefault();
+    };
+    const onEnd = (event: TouchEvent) => {
+      const initial = start; start = undefined;
+      const t = event.changedTouches[0];
+      if (!initial || !t || t.identifier !== initial.id || !horizontal || Date.now() - lastNavigation < 450) return;
+      const dx = t.clientX - initial.x, dy = t.clientY - initial.y;
+      if (Math.abs(dx) < 60 || Math.abs(dx) <= Math.abs(dy) * 1.45) return;
+      const step = dx < 0 ? 1 : -1;
+      if (initial.room && pathname === "/after-hours") {
+        const active = roomId(new URLSearchParams(location.search).get("room")) ?? "gallery";
+        const next = rooms[rooms.findIndex(r => r.id === active) + step];
+        if (next) { lastNavigation = Date.now(); router.push(roomHref(next.id), { scroll: false }); return; }
       }
+      const index = navLinks.findIndex(({ href }) => href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/"));
+      const next = index >= 0 ? navLinks[index + step] : undefined;
+      if (next) { lastNavigation = Date.now(); router.push(next.href); }
     };
-
-    // ---- Touch (mobile): detect during move ----
-    const onTouchStart = (e: TouchEvent) => {
-      fired = false;
-      if (e.touches.length !== 1 || startsInScrollableX(e.target)) {
-        active = false;
-        return;
-      }
-      startX = e.touches[0].clientX;
-      startY = e.touches[0].clientY;
-      active = true;
-    };
-    const onTouchMove = (e: TouchEvent) => {
-      if (!active || fired) return;
-      const dx = e.touches[0].clientX - startX;
-      const dy = e.touches[0].clientY - startY;
-      if (Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx)) {
-        active = false; // it's a vertical scroll
-        return;
-      }
-      if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-        fired = true;
-        active = false;
-        navigate(dx);
-      }
-    };
-    const onTouchEnd = () => {
-      active = false;
-    };
-
-    // ---- Mouse drag (desktop): on release ----
-    let mStartX = 0;
-    let mStartY = 0;
-    let mDown = false;
-    const onMouseDown = (e: MouseEvent) => {
-      if (e.button !== 0 || startsInScrollableX(e.target)) {
-        mDown = false;
-        return;
-      }
-      mStartX = e.clientX;
-      mStartY = e.clientY;
-      mDown = true;
-    };
-    const onMouseUp = (e: MouseEvent) => {
-      if (!mDown) return;
-      mDown = false;
-      const dx = e.clientX - mStartX;
-      const dy = e.clientY - mStartY;
-      if (Math.abs(dx) < 120 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-      if ((window.getSelection()?.toString().length ?? 0) > 0) return;
-      navigate(dx);
-    };
-
-    document.addEventListener("touchstart", onTouchStart, { passive: true });
-    document.addEventListener("touchmove", onTouchMove, { passive: true });
-    document.addEventListener("touchend", onTouchEnd, { passive: true });
-    document.addEventListener("mousedown", onMouseDown, { passive: true });
-    document.addEventListener("mouseup", onMouseUp, { passive: true });
+    const cancel = () => { start = undefined; horizontal = false; };
+    document.addEventListener("touchstart", onStart, { passive: true });
+    document.addEventListener("touchmove", onMove, { passive: false });
+    document.addEventListener("touchend", onEnd, { passive: true });
+    document.addEventListener("touchcancel", cancel, { passive: true });
     return () => {
-      document.removeEventListener("touchstart", onTouchStart);
-      document.removeEventListener("touchmove", onTouchMove);
-      document.removeEventListener("touchend", onTouchEnd);
-      document.removeEventListener("mousedown", onMouseDown);
-      document.removeEventListener("mouseup", onMouseUp);
+      document.removeEventListener("touchstart", onStart);
+      document.removeEventListener("touchmove", onMove);
+      document.removeEventListener("touchend", onEnd);
+      document.removeEventListener("touchcancel", cancel);
     };
   }, [pathname, router]);
-
   return null;
 }
