@@ -155,23 +155,19 @@ export default async function AfterHours({ searchParams }: { searchParams: Promi
       <header className={roomStyles.masthead}>
         <div className={roomStyles.hero}>
           <div>
-            <div className={roomStyles.issue}><i /> MAHAN MONTAZERI <span> / </span> PERSONAL ARCHIVE</div>
             <h1>After <em>Hours</em><span>.</span></h1>
           </div>
-          <p className={roomStyles.heroNote}>A little space for everything I love when the workday ends.</p>
         </div>
       </header>
       <div className={roomStyles.desktop}>
         <aside className={roomStyles.sidebar}>
-          <div className={roomStyles.dockLabel}><span>MY SPACE</span><span>01—04</span></div>
           <RoomLinks active={room} />
-          <div className={roomStyles.sidebarNote}><span aria-hidden="true">✳</span><p>Stay a little longer.<br />Explore at your own pace.</p></div>
         </aside>
         <div className={roomStyles.window}>
           <div className={roomStyles.windowBar}>
             <div className={roomStyles.windowLights} aria-hidden="true"><i /><i /><i /></div>
             <span>{chapter.title.toLowerCase()} / {chapter.number}</span>
-            <span className={roomStyles.windowState}>● OPEN</span>
+            <span aria-hidden="true" />
           </div>
           <div key={room} className={roomStyles.panel}>
             <Suspense key={`${room}-${view.filter}-${view.page}-${page}`} fallback={<DiaryPlaceholder />}>
@@ -180,7 +176,6 @@ export default async function AfterHours({ searchParams }: { searchParams: Promi
           </div>
         </div>
       </div>
-      <div className={roomStyles.endline}><span>END OF THE WORKDAY — START OF SOMETHING ELSE.</span><span>EST. 2026</span></div>
     </main>
   );
 }

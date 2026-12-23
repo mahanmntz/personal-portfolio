@@ -203,3 +203,7 @@
 @media (min-width:768px) { .page { width:min(calc(100% - 64px), 88rem); } }
 @media (max-width:767px) { .page { padding-bottom:7rem; } }
 .crop { position:relative; }
+@media(max-width:900px) {
+  .page { width:calc(100% - 20px); }
+  .scatter { padding:.7rem .3rem .8rem; gap:1rem .65rem; }
+}

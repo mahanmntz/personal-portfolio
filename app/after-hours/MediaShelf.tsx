@@ -43,7 +43,7 @@ function MediaCard({ entry }: { entry: ShelfEntry }) {
           <Artwork key={cover} src={cover} alt="" width={400} height={isPlaylist ? 400 : 560} loading="lazy" decoding="async"
             referrerPolicy="no-referrer" />
         )}
-        {entry.sample && <span className={styles.tag}>Sample</span>}
+        {entry.sample && isPlaylist && <span className={styles.tag}>Sample</span>}
       </div>
       <div className={styles.copy}>
         <h3>{external

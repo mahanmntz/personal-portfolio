@@ -14,7 +14,7 @@ import {
   SiGit,
   SiFigma,
   SiSanity,
-  SiVercel,
+  SiLinux,
   SiExpress,
 } from "react-icons/si";
 import { Slide } from "../../animation/Slide";
@@ -42,7 +42,7 @@ const rowTwo: Tech[] = [
   { name: "Git", Icon: SiGit, color: "#F05032" },
   { name: "Figma", Icon: SiFigma, color: "#F24E1E" },
   { name: "Sanity", Icon: SiSanity, color: "#F03E2F" },
-  { name: "Vercel", Icon: SiVercel },
+  { name: "Linux", Icon: SiLinux },
 ];
 
 function Row({ items, direction }: { items: Tech[]; direction: "left" | "right" }) {
@@ -59,7 +59,7 @@ function Row({ items, direction }: { items: Tech[]; direction: "left" | "right" 
             key={`${tech.name}-${i}`}
             title={tech.name}
             aria-label={tech.name}
-            className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl dark:bg-zinc-900/60 bg-white border dark:border-zinc-800 border-zinc-200 duration-300 hover:-translate-y-1 hover:dark:border-zinc-700 hover:border-zinc-300"
+            className="grid h-14 w-14 shrink-0 place-items-center duration-300 hover:-translate-y-1"
           >
             <tech.Icon
               className={`text-3xl ${
@@ -84,7 +84,7 @@ export default function TechStack() {
       </Slide>
 
       <Slide delay={0.18}>
-        <div className="group/marquee dark:bg-primary-bg/40 bg-secondary-bg border dark:border-zinc-800 border-zinc-200 rounded-2xl p-8 flex flex-col gap-5">
+        <div className="group/marquee flex flex-col gap-5 py-4">
           <Row items={rowOne} direction="left" />
           <Row items={rowTwo} direction="right" />
         </div>

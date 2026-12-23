@@ -1,5 +1,5 @@
 import { sanityThumbnail } from "@/lib/sanity-thumbnail";
-import Image from "next/image";
+import LogoImage from "../components/shared/LogoImage";
 import Link from "next/link";
 import { Metadata } from "next";
 import { projectsQuery } from "@/lib/sanity.query";
@@ -45,19 +45,7 @@ export default async function Project() {
                 key={project._id}
                 className="flex items-center gap-x-4 dark:bg-primary-bg bg-zinc-50 border border-transparent dark:hover:border-zinc-700 hover:border-zinc-200 p-4 rounded-lg"
               >
-                {project.logo ? (
-                  <Image
-                    src={sanityThumbnail(project.logo, 120)}
-                    width={60}
-                    height={60}
-                    alt={project.name}
-                    className="dark:bg-zinc-800 bg-zinc-100 rounded-md p-2"
-                  />
-                ) : (
-                  <div className="dark:bg-primary-bg bg-zinc-50 border border-transparent dark:hover:border-zinc-700 hover:border-zinc-200 p-2 rounded-lg text-3xl">
-                    🪴
-                  </div>
-                )}
+                <LogoImage key={project.logo || project.name} src={project.logo ? sanityThumbnail(project.logo, 120) : undefined} name={project.name} size={56} />
                 <div className="min-w-0">
                   <h2 className="text-lg tracking-wide mb-1">{project.name}</h2>
                   <div className="text-sm dark:text-zinc-400 text-zinc-600">

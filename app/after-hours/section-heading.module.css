@@ -29,3 +29,6 @@
 .aside { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
 .header h2 { font-size:clamp(1.85rem,3.5vw,2.8rem); }
 .kicker,.aside > span { font-size:.73rem; }
+.header > div:first-child { display:flex; align-items:center; gap:.6rem; }
+.kicker svg { width:1.25rem;height:1.25rem; }
+.header h2 { margin:0; }

@@ -1,26 +1,14 @@
-import {
-  HiBeaker,
-  HiBookmarkAlt,
-  HiHome,
-  HiMusicNote,
-  HiOutlineCamera,
-  HiUser,
-} from "react-icons/hi";
+import { HiOutlineHome, HiOutlineUserCircle, HiOutlineSquares2X2, HiOutlineNewspaper, HiOutlineChatBubbleLeftRight, HiOutlineMoon } from "react-icons/hi2";
 import type { IconType } from "react-icons";
 
-export type NavLink = {
-  title: string;
-  href: string;
-  icon: IconType;
-};
+export type NavLink = { title: string; href: string; icon: IconType };
 
-// Single source of truth for navigation order (used by the navbar, the mobile
-// bottom bar and the swipe-between-pages handler).
+// Single source of truth for links, mobile navigation and gestures.
 export const navLinks: NavLink[] = [
-  { title: "Home", href: "/", icon: HiHome },
-  { title: "About", href: "/about", icon: HiUser },
-  { title: "Projects", href: "/projects", icon: HiBeaker },
-  { title: "Blog", href: "/blog", icon: HiBookmarkAlt },
-  { title: "Quotes", href: "/quotes", icon: HiMusicNote },
-  { title: "After Hours", href: "/after-hours", icon: HiOutlineCamera },
+  { title: "Home", href: "/", icon: HiOutlineHome },
+  { title: "About", href: "/about", icon: HiOutlineUserCircle },
+  { title: "Projects", href: "/projects", icon: HiOutlineSquares2X2 },
+  { title: "Blog", href: "/blog", icon: HiOutlineNewspaper },
+  { title: "Quotes", href: "/quotes", icon: HiOutlineChatBubbleLeftRight },
+  { title: "After Hours", href: "/after-hours", icon: HiOutlineMoon },
 ];

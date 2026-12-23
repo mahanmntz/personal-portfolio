@@ -23,7 +23,7 @@ export default function StackIcons({
             key={key}
             title={tech.name}
             aria-label={tech.name}
-            className={`grid ${box} place-items-center rounded-md dark:bg-zinc-800/70 bg-white border dark:border-zinc-700 border-zinc-200`}
+            className={`grid ${box} place-items-center`}
           >
             <tech.Icon
               className={`${icon} ${
