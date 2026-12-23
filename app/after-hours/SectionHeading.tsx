@@ -8,7 +8,7 @@ export default function SectionHeading({ id, title, label, Icon, aside }: {
   return (
     <header className={styles.header}>
       <div>
-        <p className={styles.kicker}><Icon aria-hidden="true" />{label}</p>
+        <span className={styles.kicker} aria-label={label}><Icon aria-hidden="true" /></span>
         <h2 id={`${id}-title`}>{title}</h2>
       </div>
       {aside && <div className={styles.aside}>{aside}</div>}

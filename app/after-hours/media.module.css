@@ -67,3 +67,17 @@
 @media(min-width:1000px) { .bookWall { grid-template-columns:repeat(5,minmax(0,1fr)); gap:1.8rem 1.2rem; } }
 @media(min-width:1350px) { .bookWall { grid-template-columns:repeat(6,minmax(0,1fr)); } }
 @media(hover:hover) and (prefers-reduced-motion:no-preference) { .bookWall .art img { transition:transform 180ms ease; } .bookWall .card:hover .art img { transform:translateY(-4px); } }
+
+/* An actual cover wall: large, aligned book jackets and clean, quiet credits. */
+.sampleNote { color:var(--soft); font-size:.78rem; margin:.25rem 0 .65rem; }
+.bookWall { grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.55rem 1.15rem; padding: .3rem 0 1rem; }
+.bookWall .art { aspect-ratio:2/3; border:0; border-radius:.14rem .4rem .4rem .14rem; overflow:hidden; background:var(--paper); box-shadow:0 7px 14px var(--shadow); }
+.bookWall .art::after { content:""; position:absolute; z-index:2; width:7px; inset:0 auto 0 0; background:linear-gradient(90deg,#0003,#fff2,transparent); pointer-events:none; }
+.bookWall .art img { inset:0; width:100%;height:100%; object-fit:contain; object-position:center; filter:none; background:var(--paper); }
+.bookWall .copy { gap:.18rem;margin-top:.65rem; }
+.bookWall .copy h3 { font-size:clamp(.88rem,2.8vw,1.06rem);font-weight:690;line-height:1.23; }
+.bookWall .copy p { font-size:.78rem;line-height:1.3; }
+.bookWall .copy h3 svg { display:none; }
+@media(min-width:520px){.bookWall{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.8rem 1.25rem;}}
+@media(min-width:880px){.bookWall{grid-template-columns:repeat(4,minmax(0,1fr));}}
+@media(min-width:1240px){.bookWall{grid-template-columns:repeat(5,minmax(0,1fr));gap:2rem 1.5rem;}}

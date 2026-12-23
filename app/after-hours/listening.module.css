@@ -62,3 +62,9 @@
 }
 @media (min-width:1150px) { .desk { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); } }
 @media(max-width:365px) { .buttons .listen svg { display:none; } .deckTop { font-size:.61rem; } .queue button { gap:.35rem; } }
+@media(max-width:480px) {
+  .deck { padding:.85rem; }
+  .recordBody { padding:1.1rem .1rem .9rem; }
+  .vinyl { width:clamp(8.8rem,44cqw,12.5rem); }
+  .queue ul { max-height:26rem; }
+}

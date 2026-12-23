@@ -92,3 +92,23 @@
   .chapterTitle { font-size:clamp(.69rem,2.9vw,.95rem); }
 }
 @media(max-width:480px) { .panel { padding:.65rem; } .heroNote { font-size:.9rem; } }
+
+/* Reduce decorative nesting. On phones, give the actual room the full canvas. */
+.masthead { padding-bottom:1rem; }
+.hero h1 { font-size:clamp(3.2rem,7vw,5.6rem); }
+.windowBar { min-height:2.25rem; }
+.chapters a[aria-current] .chapterIcon { border:0;background:transparent; }
+@media(max-width:900px) {
+  .archive { width:calc(100% - 20px); }
+  .hero h1 { font-size:clamp(2.6rem,9vw,4.5rem); }
+  .desktop { gap:.9rem; }
+  .chapters { grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; padding:0; border:0; background:transparent; border-bottom:1px solid var(--line); border-radius:0; }
+  .chapters a { min-height:4.65rem; padding:.4rem .1rem; border:0; border-radius:0; position:relative; }
+  .chapters a[aria-current] { background:transparent; color:var(--accent); box-shadow:none; }
+  .chapters a[aria-current]::after { content:""; display:block; position:absolute; left:15%;right:15%;bottom:-1px;height:2px;background:var(--accent);border-radius:2px; }
+  .chapterIcon { width:2.3rem;height:2.3rem;font-size:1.5rem; }
+  .chapterTitle { font-size:clamp(.72rem,3vw,.96rem); }
+  .window { border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible; }
+  .windowBar { display:none; }
+  .panel { padding:0; min-height:20rem; }
+}
