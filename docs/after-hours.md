@@ -20,8 +20,7 @@ and horizontal touch swipes.
 
 Create an **After Hours Pick**, select its type, and add a title and optional
 cover, credit, note and HTTPS link. Publish to add it. A smaller display order
-comes first; unranked picks appear newest first. The website loads no media
-embeds: links open on demand.
+comes first; unranked picks appear newest first. The website loads no media embeds initially. The listening desk loads a Spotify playlist player only when a visitor clicks Listen; the external Spotify link also works independently.
 
 For films, series and books: type the title, press **Find a poster / Find a
 cover**, then select the exact match by year, author or platform. The result
@@ -59,7 +58,7 @@ Create an **After Hours Pick → Playlist** with the public playlist link. Click
 **Get Spotify preview** to save Spotify's real title and thumbnail, then
 publish the pick. The Studio requires a title so the entry remains editable
 even if Spotify's preview is unavailable. A manual cover takes precedence.
-The site never renders an embed or sends a Spotify API request for each page view.
+The site makes no Spotify API request on page view. A visitor may explicitly open or close the embedded playlist player.
 This is a curated list: a profile URL alone does not import every playlist.
 Private playlists and account authorization are not required or collected.
 
@@ -78,3 +77,7 @@ For each film or series in Studio, optionally set **Watch status** and
 newest-first order; if unset, the date the pick was first added is used.
 **Display order** overrides this order, with smaller values pinned first.
 Older entries without a status still appear in **All**.
+
+## Browse the archive
+
+The desktop launcher becomes a compact dock on mobile. The Gallery supports Tidy, Scatter and Filmstrip; Bookshelf supports Tidy and Scatter, all without changing the actual published order. The listening desk selects public records and offers previous, next, shuffle and an opt-in Spotify player. The film grid retains status filters and pagination. No forced unlock or additional login is required.
