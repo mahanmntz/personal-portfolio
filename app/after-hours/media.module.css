@@ -53,3 +53,17 @@
 .bookScatter .card:focus-within { transform:none; }
 @media(prefers-reduced-motion:no-preference) { .bookScatter .card { animation:book-in 240ms ease-out both; } @keyframes book-in { from { opacity:.5;translate:0 6px; } } }
 @media(hover:hover) and (prefers-reduced-motion:no-preference) { .bookScatter .card { transition:transform 180ms ease; } .bookScatter .card:hover { transform:rotate(0); } }
+
+.bookWall { grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.4rem .7rem; align-items:start; padding: .7rem 0; }
+.bookWall .card { min-width:0; }
+.bookWall .art { aspect-ratio:2/3; background:transparent; border:0; border-radius:.1rem; overflow:visible; border-bottom:4px solid var(--line); }
+.bookWall .art img { inset:0 4% 0; width:92%; height:100%; filter:drop-shadow(3px 3px 3px #0003); }
+.bookWall .artIcon { opacity:.6; }
+.bookWall .tag { bottom:.2rem; left:.2rem; font-size:.56rem; }
+.bookWall .copy { margin-top:.55rem; gap:.22rem; }
+.bookWall .copy h3 { font-size:.86rem; }
+.bookWall .copy p { font-size:.74rem; }
+@media(min-width:560px) { .bookWall { grid-template-columns:repeat(4,minmax(0,1fr)); gap:1.5rem 1rem; } }
+@media(min-width:1000px) { .bookWall { grid-template-columns:repeat(5,minmax(0,1fr)); gap:1.8rem 1.2rem; } }
+@media(min-width:1350px) { .bookWall { grid-template-columns:repeat(6,minmax(0,1fr)); } }
+@media(hover:hover) and (prefers-reduced-motion:no-preference) { .bookWall .art img { transition:transform 180ms ease; } .bookWall .card:hover .art img { transform:translateY(-4px); } }

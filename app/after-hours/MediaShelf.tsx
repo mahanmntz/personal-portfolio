@@ -9,6 +9,7 @@ import { spotifyArtwork, spotifyUrl } from "./spotify/links";
 import styles from "./media.module.css";
 import ListeningDesk, { type ListeningRecord } from "./ListeningDesk";
 import BookLayout from "./BookLayout";
+import Artwork from "./Artwork";
 
 export type ShelfDefinition = { id: string; title: string; caption: string; Icon: IconType; kinds: ShelfKind[]; tone: string };
 
@@ -39,8 +40,7 @@ function MediaCard({ entry }: { entry: ShelfEntry }) {
       <div className={styles.art}>
         <span className={styles.artIcon} aria-hidden="true"><Icon /></span>
         {cover && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={cover} alt="" width={400} height={isPlaylist ? 400 : 560} loading="lazy" decoding="async"
+          <Artwork key={cover} src={cover} alt="" width={400} height={isPlaylist ? 400 : 560} loading="lazy" decoding="async"
             referrerPolicy="no-referrer" />
         )}
         {entry.sample && <span className={styles.tag}>Sample</span>}
@@ -61,8 +61,8 @@ function MediaCard({ entry }: { entry: ShelfEntry }) {
   );
 }
 
-export function MediaShelf({ shelf, entries, spotifyProfile }: {
-  shelf: ShelfDefinition; entries: ShelfEntry[]; spotifyProfile?: string;
+export function MediaShelf({ shelf, entries, spotifyProfile, pinnedPlaylists = [] }: {
+  shelf: ShelfDefinition; entries: ShelfEntry[]; spotifyProfile?: string; pinnedPlaylists?: string[];
 }) {
   const isPlaylist = shelf.tone === "vinyl";
   const records: ListeningRecord[] = isPlaylist ? entries.flatMap((entry) => {
@@ -71,8 +71,8 @@ export function MediaShelf({ shelf, entries, spotifyProfile }: {
     const matched = spotifyUrl(entry.spotifyMatch?.sourceUrl, "playlist") === url ? entry.spotifyMatch : undefined;
     const cover = entry.cover && /^image-[a-f0-9]+-\d+x\d+-[a-z0-9]+$/i.test(entry.cover)
       ? urlFor(entry.cover).width(320).quality(72).url() : spotifyArtwork(matched?.artworkUrl) ?? entry.sampleArtwork;
-    return [{ id: entry.id, title: `${matched?.title || entry.title}${entry.sample ? " (sample)" : ""}`, cover, url, detail: entry.detail, note: entry.note }];
-  }) : [];
+    return [{ id: entry.id, pinned: entry.pinned === true || pinnedPlaylists.includes(url), title: `${matched?.title || entry.title}${entry.sample ? " (sample)" : ""}`, cover, url, detail: entry.detail, note: entry.note }];
+  }).sort((a, b) => Number(b.pinned) - Number(a.pinned)) : [];
   const recordIds = new Set(records.map(({ id }) => id));
   const otherEntries = isPlaylist ? entries.filter((entry) => !recordIds.has(entry.id)) : entries;
   const cards = otherEntries.map((entry) => <MediaCard key={entry.id} entry={entry} />);
@@ -87,7 +87,7 @@ export function MediaShelf({ shelf, entries, spotifyProfile }: {
         </>
       } />
       {records.length > 0 && <ListeningDesk key={records.map(({ id }) => id).join(",")} records={records} />}
-      {otherEntries.length > 0 && (shelf.tone === "paper" ? <BookLayout>{cards}</BookLayout> : <ul className={styles.grid}>{cards}</ul>)}
+      {otherEntries.length > 0 && (shelf.tone === "paper" ? <BookLayout hasSamples={otherEntries.some((entry) => entry.sample)}>{cards}</BookLayout> : <ul className={styles.grid}>{cards}</ul>)}
       {!entries.length && <p className={styles.empty}>{spotifyProfile ? "Find my public playlists on Spotify." : "Nothing here yet."}</p>}
     </section>
   );

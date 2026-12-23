@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { HiArrowLeft, HiArrowRight, HiOutlineArrowUpRight, HiXMark } from "react-icons/hi2";
 import type { GalleryPhoto } from "./photo";
 import styles from "./gallery.module.css";
+import Artwork from "./Artwork";
 
 const batchSize = 12;
 
@@ -50,14 +51,13 @@ export default function PhotoGallery({ photos, offset }: { photos: GalleryPhoto[
             >
               <span className={styles.crop}>
                 {/* Native srcSet keeps Sanity sizes responsive; Next optimization is disabled for this deployment. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Artwork key={photo.id}
                   src={photo.thumbnail}
                   srcSet={photo.sources}
                   sizes={layout === "scatter" ? "(min-width: 768px) 230px, 45vw" : layout === "strip" ? "(min-width: 768px) 320px, 73vw" : position % 6 === 0 ?
                     "(min-width: 1200px) 560px, (min-width: 768px) 49vw, calc(100vw - 32px)" :
                     "(min-width: 1200px) 280px, (min-width: 768px) 24vw, 47vw"}
-                  alt=""
+                  alt={photo.alt}
                   loading={position === 0 ? "eager" : "lazy"}
                   fetchPriority={position === 0 ? "high" : "auto"}
                   decoding="async"
@@ -126,8 +126,7 @@ export default function PhotoGallery({ photos, offset }: { photos: GalleryPhoto[
               }}
               onTouchCancel={() => { touch.current = null; }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img key={current.id} src={current.full} alt={current.alt} draggable={false} />
+              <Artwork key={current.id} src={current.full} alt={current.alt} draggable={false} />
             </div>
             <div className={styles.viewerBottom}>
               <div className={styles.viewerText} aria-live="polite" aria-atomic="true">

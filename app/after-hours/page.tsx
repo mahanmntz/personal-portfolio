@@ -34,14 +34,14 @@ export const metadata: Metadata = {
 };
 
 const query = groq`{
-  "settings": *[_id == "afterHoursSettings" && _type == "afterHoursSettings"][0]{hideSamplePhotos, hideSamplePicks, spotifyProfile},
+  "settings": *[_id == "afterHoursSettings" && _type == "afterHoursSettings"][0]{hideSamplePhotos, hideSamplePicks, spotifyProfile, pinnedPlaylists},
   "photos": select($room == "gallery" => *[_type == "galleryPhoto" && defined(image.asset._ref)]
     | order(coalesce(takenOn, _createdAt) desc, _id asc) [$start...$end] {
       _id, title, alt, caption, takenOn, image{asset, crop, hotspot}
     }, []),
   "entries": select(count($kinds) > 0 => *[_type == "afterHoursEntry" && kind in $kinds && defined(title)]
     | order(coalesce(rank, 1001) asc, _createdAt desc, _id asc) {
-      "id": _id, kind, title, detail, note, link, rank, watchStatus, watchDate, "createdAt": _createdAt, "cover": cover.asset._ref,
+      "id": _id, kind, title, detail, note, link, rank, pinned, watchStatus, watchDate, "createdAt": _createdAt, "cover": cover.asset._ref,
       catalogMatch{kind, provider, id, title, artworkUrl, sourceUrl, metadata},
       spotifyMatch{title, artworkUrl, sourceUrl}
     }, [])
@@ -57,7 +57,7 @@ type GalleryDocument = {
 };
 
 type AfterHoursData = {
-  settings: { hideSamplePhotos?: boolean; hideSamplePicks?: boolean; spotifyProfile?: string } | null;
+  settings: { hideSamplePhotos?: boolean; hideSamplePicks?: boolean; spotifyProfile?: string; pinnedPlaylists?: string[] } | null;
   photos: GalleryDocument[];
   entries: ShelfEntry[];
 };
@@ -112,11 +112,14 @@ async function AfterHoursContent({ view, room, page }: { view: WatchView; room: 
   if (shelf) {
     const published = data.entries.filter((entry) => shelf.kinds.includes(entry.kind) && entry.title?.trim());
     const spotifyProfile = room === "on-repeat" ? spotifyUrl(data.settings?.spotifyProfile, "user") || spotifyProfileUrl : undefined;
-    const entries = published.length || data.settings?.hideSamplePicks ? published
-      : spotifyProfile === spotifyProfileUrl ? publicPlaylists
+    const defaultProfile = spotifyProfile === spotifyProfileUrl;
+    const customUrls = new Set(published.map((entry) => spotifyUrl(entry.link, "playlist")));
+    const entries = defaultProfile && !data.settings?.hideSamplePicks
+      ? [...published, ...publicPlaylists.filter((entry) => !customUrls.has(spotifyUrl(entry.link, "playlist")))]
+      : published.length || data.settings?.hideSamplePicks ? published
       : spotifyProfile ? [] : samplePicks.filter((entry) => shelf.kinds.includes(entry.kind));
     if (room === "watchlist") return <Watchlist view={view} entries={entries} />;
-    return <MediaShelf shelf={shelf} entries={entries} spotifyProfile={spotifyProfile} />;
+    return <MediaShelf shelf={shelf} entries={entries} spotifyProfile={spotifyProfile} pinnedPlaylists={data.settings?.pinnedPlaylists?.map((value) => spotifyUrl(value, "playlist")).filter((value): value is string => !!value)} />;
   }
 
   const published = data.photos.slice(0, pageSize).map(toPhoto).filter((photo): photo is GalleryPhoto => photo !== null);
