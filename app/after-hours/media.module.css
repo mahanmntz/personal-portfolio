@@ -37,3 +37,19 @@
 @media (min-width: 540px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 780px) { .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (min-width: 1050px) { .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (min-width:1050px) { .grid { grid-template-columns:repeat(5,minmax(0,1fr)); } }
+.bookToolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; margin:.5rem 0 .85rem; }
+.bookToolbar > span { color:var(--soft); font:600 .62rem/1.4 var(--mono); letter-spacing:.08em; }
+.bookToolbar > div { display:flex; gap:.2rem; background:var(--paper); border:1px solid var(--line); border-radius:.35rem; padding:.15rem; }
+.bookToolbar button { min-height:2.6rem; padding:.3rem .7rem; font-size:.75rem; font-weight:650; border:1px solid transparent; border-radius:.25rem; }
+.bookToolbar button[aria-pressed=true] { color:var(--accent); border-color:var(--accent); background:var(--window); }
+.bookToolbar button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.bookTidy,.bookScatter { border:1px solid var(--line); border-radius:.5rem; background:var(--paper); padding:.9rem; }
+.bookTidy .art,.bookScatter .art { border:0; border-radius:.2rem; }
+.bookTidy .card { border-bottom:2px solid var(--line); padding-bottom:.65rem; }
+.bookScatter { gap:1.2rem .65rem; }
+.bookScatter .card:nth-child(3n+1) { transform:rotate(-3deg); }
+.bookScatter .card:nth-child(3n+2) { transform:rotate(3deg) translateY(.2rem); }
+.bookScatter .card:focus-within { transform:none; }
+@media(prefers-reduced-motion:no-preference) { .bookScatter .card { animation:book-in 240ms ease-out both; } @keyframes book-in { from { opacity:.5;translate:0 6px; } } }
+@media(hover:hover) and (prefers-reduced-motion:no-preference) { .bookScatter .card { transition:transform 180ms ease; } .bookScatter .card:hover { transform:rotate(0); } }

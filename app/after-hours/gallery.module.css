@@ -180,3 +180,15 @@
   @keyframes unspool { from { opacity: .65; translate: 7px 0; } }
   @keyframes develop { from { opacity: .35; } }
 }
+
+/* A loose photo desk, with real focusable tiles and no drag-only interaction. */
+.scatter { grid-template-columns:repeat(2,minmax(0,1fr)); padding: .9rem .5rem 1rem; gap:1.1rem .65rem; background:var(--paper); border:1px solid var(--line); border-radius:.5rem; }
+.scatter > li,.scatter > li:only-child { grid-column:auto; transform:rotate(-3deg); }
+.scatter > li:nth-child(2n) { transform:rotate(3deg) translateY(.35rem); }
+.scatter > li:nth-child(3n) { transform:rotate(-1.7deg) translateY(-.1rem); }
+.scatter .tile { background:var(--window); box-shadow:0 3px 8px var(--shadow); }
+.scatter .crop { aspect-ratio:1.2; }
+.scatter > li:focus-within { transform:none; z-index:1; }
+@media (min-width:768px) { .grid.scatter { grid-template-columns:repeat(3,minmax(0,1fr)); padding:1.5rem 1rem; gap:1.35rem 1rem; } .grid.scatter > li:only-child { grid-column:auto; } }
+@media (prefers-reduced-motion:no-preference) { .scatter > li { animation:scatter-in 270ms ease-out both; } @keyframes scatter-in { from{opacity:.55; translate:0 8px;} } }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) { .scatter > li { transition:transform 200ms ease; } .scatter > li:hover { transform:rotate(0) translateY(-3px); z-index:1; } }

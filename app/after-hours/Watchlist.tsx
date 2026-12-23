@@ -19,7 +19,7 @@ function https(value?: string) {
 function ScreenTile({ entry }: { entry: ShelfEntry }) {
   const match = pickCatalogMatch(entry.catalogMatch, entry.kind);
   const cover = entry.cover && /^image-[a-f0-9]+-\d+x\d+-[a-z0-9]+$/i.test(entry.cover)
-    ? urlFor(entry.cover).width(320).height(320).fit("crop").quality(75).url()
+    ? urlFor(entry.cover).width(240).height(360).fit("crop").quality(75).url()
     : match?.artworkUrl ?? entry.sampleArtwork;
   const href = https(entry.link) ?? match?.sourceUrl;
   const isSeries = entry.kind === "series";
@@ -39,7 +39,7 @@ function ScreenTile({ entry }: { entry: ShelfEntry }) {
         <Icon className={styles.placeholder} aria-hidden="true" />
         {cover && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={cover} alt="" width={320} height={320} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+          <img src={cover} alt="" width={240} height={360} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
         )}
         {pill && <span className={styles.badge} data-state={status}>{pill}</span>}
       </span>
