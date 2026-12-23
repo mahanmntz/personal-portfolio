@@ -1,5 +1,5 @@
 import { sanityThumbnail } from "@/lib/sanity-thumbnail";
-import Image from "next/image";
+import LogoImage from "../shared/LogoImage";
 import Link from "next/link";
 import type { ProjectType } from "@/types";
 import { Slide } from "../../animation/Slide";
@@ -37,19 +37,7 @@ export default function FeaturedProjects({ projects }: { projects: ProjectType[]
                 key={project._id}
                 className="flex items-center gap-x-4 dark:bg-primary-bg bg-zinc-50 border border-transparent dark:hover:border-zinc-700 hover:border-zinc-200 p-4 rounded-lg duration-300 hover:-translate-y-1"
               >
-                {project.logo ? (
-                  <Image
-                    src={sanityThumbnail(project.logo, 120)}
-                    width={60}
-                    height={60}
-                    alt={project.name}
-                    className="dark:bg-zinc-800 bg-zinc-100 rounded-md p-2"
-                  />
-                ) : (
-                  <div className="dark:bg-zinc-800 bg-zinc-100 p-2 rounded-md text-3xl">
-                    🪴
-                  </div>
-                )}
+                <LogoImage key={project.logo || project.name} src={project.logo ? sanityThumbnail(project.logo, 120) : undefined} name={project.name} size={56} />
                 <div className="min-w-0">
                   <h3 className="text-lg tracking-wide mb-1">{project.name}</h3>
                   <p className="text-sm dark:text-zinc-400 text-zinc-600">

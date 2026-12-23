@@ -9,7 +9,7 @@ import ContributionGraphPlaceholder from "./ContributionGraphPlaceholder";
 import YearButton from "../shared/YearButton";
 
 type Result =
-  | { key: string; data: Activity[]; total: number | undefined }
+  | { key: string; data: Activity[]; total: number | undefined; asOf?: string }
   | { key: string; error: true };
 
 function isActivity(value: unknown): value is Activity {
@@ -61,28 +61,40 @@ export default function ContributionGraph() {
     let active = true;
     const timer = window.setTimeout(() => controller.abort(), 10_000);
 
+    function accept(data: any, asOf?: string) {
+      if (!Array.isArray(data?.contributions) || !data.contributions.length ||
+          data.contributions.length > 380 || !data.contributions.every(isActivity)) {
+        throw new Error("GitHub activity response was invalid");
+      }
+      const total = data.contributions.reduce((sum: number, row: Activity) => sum + row.count, 0);
+      if (active) setResult({ key: requestKey, data: data.contributions, total, asOf });
+    }
+
     async function load() {
+      // Same-origin verified snapshot renders even when external GitHub APIs are blocked.
+      // The server refresh runs concurrently and replaces it when available.
+      let hasSnapshot = false;
+      const stored = fetch("/contributions.json", { signal: controller.signal })
+        .then(async (response) => {
+          if (!response.ok) throw new Error("snapshot");
+          const snapshot = await response.json();
+          const data = snapshot.periods?.[year];
+          if (!data || snapshot.username !== username) throw new Error("snapshot unavailable");
+          return { data, asOf: snapshot.asOf };
+        }).catch(() => null);
+      const fresh = fetch(`/api/github-contributions?year=${year}`, { signal: controller.signal })
+        .then(async response => {
+          if (!response.ok) throw new Error("refresh");
+          return response.json();
+        }).catch(() => null);
       try {
-        const url = `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username!)}?y=${year}`;
-        const response = await fetch(url, { signal: controller.signal });
-        if (!response.ok) throw new Error("GitHub activity request failed");
-        const data = await response.json();
-        if (
-          !Array.isArray(data?.contributions) ||
-          data.contributions.length > 367 ||
-          !data.contributions.every(isActivity)
-        ) {
-          throw new Error("GitHub activity response was invalid");
-        }
-        const total = data.total?.[year === "last" ? "lastYear" : year];
-        if (active)
-          setResult({
-            key: requestKey,
-            data: data.contributions,
-            total: Number.isSafeInteger(total) && total >= 0 ? total : undefined,
-          });
+        const saved = await stored;
+        if (saved) { accept(saved.data, saved.asOf); hasSnapshot = true; }
+        const current = await fresh;
+        if (current) accept(current, current.source === "snapshot" ? current.asOf : undefined);
+        else if (!hasSnapshot && active) setResult({ key: requestKey, error: true });
       } catch {
-        if (active) setResult({ key: requestKey, error: true });
+        if (!hasSnapshot && active) setResult({ key: requestKey, error: true });
       } finally {
         window.clearTimeout(timer);
       }
@@ -122,7 +134,8 @@ export default function ContributionGraph() {
         ) : !current.data.length ? (
           <p role="status" className={panel}>No GitHub activity for this period.</p>
         ) : (
-          <div className={`no-scrollbar max-w-full overflow-x-auto ${panel}`}>
+          <div className={`no-scrollbar max-w-full overflow-x-auto ${panel}`} data-no-page-swipe>
+            {current.asOf && <p className="mb-2 text-xs text-zinc-500 dark:text-zinc-400">Last verified: {current.asOf}</p>}
             <ActivityCalendar
               data={current.data}
               totalCount={current.total}
@@ -141,12 +154,14 @@ export default function ContributionGraph() {
         )}
       </div>
       <div className="no-scrollbar flex shrink-0 flex-nowrap gap-2 overflow-x-auto pb-1 xl:flex-col xl:overflow-visible xl:pb-0">
-        {years.slice(0, 5).map((buttonYear) => (
+        <button type="button" aria-pressed={!calendarYear} onClick={() => setCalendarYear(undefined)}
+          className={`shrink-0 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium ${!calendarYear ? "bg-secondary-color text-white" : "dark:bg-primary-bg bg-zinc-50"}`}>Last 12 months</button>
+        {years.map((buttonYear) => (
           <YearButton
             key={buttonYear}
             year={buttonYear}
-            currentYear={calendarYear ?? today}
-            onClick={() => setCalendarYear(buttonYear === calendarYear ? undefined : buttonYear)}
+            currentYear={calendarYear}
+            onClick={() => setCalendarYear(buttonYear)}
           />
         ))}
       </div>
