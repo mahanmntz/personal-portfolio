@@ -1,3 +1,4 @@
+import { sameOriginSanityImage } from "@/lib/sanity-thumbnail";
 import { sanityThumbnail } from "@/lib/sanity-thumbnail";
 import Image from "next/image";
 import Link from "next/link";
@@ -175,10 +176,10 @@ export default async function Post({ params }: Props) {
               <address className="flex items-center gap-x-3 mt-4 not-italic">
                 <div className="relative w-12 h-12">
                   <Image
-                    src={urlFor(post.author.photo.image)
+                    src={sameOriginSanityImage(urlFor(post.author.photo.image)
                       .width(80)
                       .height(80)
-                      .url()}
+                      .url())}
                     alt={post.author.photo.alt}
                     fill
                     className="dark:bg-zinc-800 bg-zinc-300 rounded-full object-cover"
