@@ -54,11 +54,11 @@ export default function PhotoGallery({ photos, offset }: { photos: GalleryPhoto[
                 <Artwork key={photo.id}
                   src={photo.thumbnail}
                   srcSet={photo.sources}
-                  sizes={layout === "scatter" ? "(min-width: 768px) 230px, 45vw" : layout === "strip" ? "(min-width: 768px) 320px, 73vw" : position % 6 === 0 ?
-                    "(min-width: 1200px) 560px, (min-width: 768px) 49vw, calc(100vw - 32px)" :
-                    "(min-width: 1200px) 280px, (min-width: 768px) 24vw, 47vw"}
+                  sizes={layout === "scatter" ? "(min-width: 1500px) 420px, (min-width: 1024px) 28vw, (min-width: 768px) 31vw, 45vw" : layout === "strip" ? "(min-width: 768px) 320px, 73vw" : position % 6 === 0 ?
+                    "(min-width: 1500px) 680px, (min-width: 768px) 48vw, calc(100vw - 32px)" :
+                    "(min-width: 1500px) 340px, (min-width: 768px) 24vw, 47vw"}
                   alt={photo.alt}
-                  loading={position === 0 ? "eager" : "lazy"}
+                  loading={position < 3 ? "eager" : "lazy"}
                   fetchPriority={position === 0 ? "high" : "auto"}
                   decoding="async"
                 />

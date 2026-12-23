@@ -1,21 +1,15 @@
 .archive {
-  --ink: #1b2422;
-  --accent: #a2482c;
-  --line: #cfcfc4;
-  --paper: #efeee6;
-  --soft: #58605a;
-  --window: #faf9f4;
+  --ink: #262032;
+  --accent: #7043c4;
+  --line: #dcd6e7;
+  --paper: #f3f0f8;
+  --soft: #62586e;
+  --window: #fbf9ff;
   --display: Georgia, "Times New Roman", serif;
   --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
-  --shadow: #26251c19;
+  --shadow: #30204419;
 }
-.archive[data-room="on-repeat"] { --accent: #34614d; }
-.archive[data-room="watchlist"] { --accent: #465c92; }
-.archive[data-room="bookshelf"] { --accent: #8b562b; }
-:global(.dark) .archive { --ink: #f3f0e7; --accent: #ff9b77; --line: #41463f; --paper: #242a26; --soft: #b9c2b6; --window: #1b211e; --shadow: #0004; }
-:global(.dark) .archive[data-room="on-repeat"] { --accent: #a9dcb6; }
-:global(.dark) .archive[data-room="watchlist"] { --accent: #b2c5ff; }
-:global(.dark) .archive[data-room="bookshelf"] { --accent: #ecc28f; }
+:global(.dark) .archive { --ink: #f5f0ff; --accent: #c7a7ff; --line: #41384e; --paper: #292431; --soft: #bdb3cd; --window: #201c29; --shadow: #0004; }
 .masthead { padding-bottom: clamp(1rem,3vw,2.1rem); }
 .hero { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; }
 .issue { display:flex; align-items:center; gap:.45rem; color: var(--soft); font:600 .64rem/1.5 var(--mono); letter-spacing:.1em; margin-bottom:.8rem; }
@@ -132,4 +126,21 @@
   .panel > section { animation:room-slide 280ms cubic-bezier(.2,.8,.2,1) both; }
   @keyframes room-slide { from{opacity:.42;transform:translateX(var(--navigation-x,18px)) scale(.994)}to{opacity:1;transform:none} }
   .chapters[aria-busy="true"] { opacity:.82;transition:opacity .15s ease; }
+}
+
+/* Spacious room canvas: scale the content as well as the outer width. */
+.masthead { padding-bottom:1.4rem; }
+.hero h1 { font-size:clamp(3rem,6.4vw,5.35rem); }
+.desktop { grid-template-columns:minmax(0,13rem) minmax(0,1fr);gap:1.35rem; }
+.chapterTitle { font-size:1.06rem; }
+.chapterNumber { font-size:.76rem; }
+.chapters a { min-height:4rem; }
+.panel { padding:clamp(1rem,2vw,1.85rem); min-height:22rem; }
+@media(max-width:900px) {
+  .desktop { grid-template-columns:minmax(0,1fr);gap:.85rem; }
+  .hero h1 { font-size:clamp(2.75rem,9vw,4.3rem); }
+  .chapters a { min-height:4.15rem;gap:.2rem; }
+  .chapterIcon { width:2.15rem;height:2.15rem;font-size:1.5rem; }
+  .chapterTitle { font-size:clamp(.74rem,2.7vw,.98rem); }
+  .panel { padding:0; min-height:23rem; }
 }
