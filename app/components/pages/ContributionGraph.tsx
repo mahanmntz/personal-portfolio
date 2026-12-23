@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useTheme } from "next-themes";
-import ActivityCalendar, { type Activity } from "react-activity-calendar";
-import { github } from "@/app/data/contribution-graph-theme";
+import { useEffect, useState } from "react";
+import type { Activity } from "react-activity-calendar";
 import { getGitHubYears } from "@/app/utils/calculate-years";
 import ContributionGraphPlaceholder from "./ContributionGraphPlaceholder";
 import { motion, useReducedMotion } from "framer-motion";
@@ -31,18 +29,45 @@ function isActivity(value: unknown): value is Activity {
   );
 }
 
+const dayColors = [
+  "bg-[#d8d5df] dark:bg-[#34313c]",
+  "bg-[#bca6f4] dark:bg-[#6547a2]",
+  "bg-[#9c78ed] dark:bg-[#8761dc]",
+  "bg-[#7843d8] dark:bg-[#a487f0]",
+  "bg-[#5420aa] dark:bg-[#c4b5fd]",
+] as const;
+
+function ContributionHeatmap({ data }: { data: Activity[] }) {
+  const dayMs = 86_400_000;
+  const days = [...data].sort((a, b) => a.date.localeCompare(b.date));
+  const first = new Date(days[0].date + "T00:00:00Z");
+  const start = first.getTime() - first.getUTCDay() * dayMs;
+  const offset = (date: string) => Math.round((Date.parse(date + "T00:00:00Z") - start) / dayMs);
+  const columns = Math.floor(offset(days[days.length - 1].date) / 7) + 1;
+  const style = { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` };
+
+  return (
+    <div className="w-full min-w-0" aria-label="Daily GitHub contributions">
+      <div className="grid auto-rows-[12px] gap-px sm:auto-rows-[13px] md:auto-rows-[15px] md:gap-[2px]"
+        style={style} data-activity-grid>
+        {days.map((day) => {
+          const position = offset(day.date);
+          const label = `${day.count} contribution${day.count === 1 ? "" : "s"} on ${day.date}`;
+          return <span key={day.date} data-date={day.date} data-level={day.level}
+            role="img" aria-label={label} title={label}
+            className={`min-w-0 rounded-[1.5px] md:rounded-sm ${dayColors[day.level]}`}
+            style={{ gridColumnStart: Math.floor(position / 7) + 1, gridRowStart: position % 7 + 1 }} />;
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function ContributionGraph({initial, asOf}: {initial?: Activity[]; asOf?: string} = {}) {
   const [calendarYear, setCalendarYear] = useState<number>();
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result>();
-  const panelRef = useRef<HTMLDivElement>(null);
-  const [graphWidth, setGraphWidth] = useState(0);
   const reduceMotion = useReducedMotion();
-  const { resolvedTheme } = useTheme();
-  const colorScheme =
-    resolvedTheme === "dark" || resolvedTheme === "light"
-      ? resolvedTheme
-      : undefined;
 
   const today = new Date().getFullYear();
   const username = process.env.NEXT_PUBLIC_GITHUB_USERNAME;
@@ -50,17 +75,6 @@ export default function ContributionGraph({initial, asOf}: {initial?: Activity[]
   const years = Number.isInteger(joinYear) && joinYear > 0 && joinYear <= today ? getGitHubYears(joinYear).slice(0, 4) : [];
   const year = calendarYear ?? "last";
   const requestKey = `${username}:${year}:${attempt}`;
-
-  useEffect(() => {
-    const panel = panelRef.current;
-    if (!panel) return;
-    const observer = new ResizeObserver(([entry]) => {
-      const inset = window.matchMedia("(min-width: 768px)").matches ? 34 : 14;
-      setGraphWidth(Math.max(0, entry.contentRect.width - inset));
-    });
-    observer.observe(panel);
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     if (!username || !Number.isInteger(joinYear) || joinYear <= 0 || joinYear > today) return;
@@ -120,19 +134,12 @@ export default function ContributionGraph({initial, asOf}: {initial?: Activity[]
   }
 
   const current = result?.key === requestKey ? result : year === "last" && initial?.length ? {key:requestKey,data:initial,total:initial.reduce((sum,row)=>sum+row.count,0),asOf} : undefined;
-  const panel = "w-full min-w-0 rounded-lg border border-zinc-200 bg-secondary-bg p-1.5 dark:border-zinc-800 dark:bg-primary-bg md:p-4";
-
-  // Size the graph to its actual panel, not the viewport. Reserve enough width
-  // for any year (including a partial week on both ends).
-  const compact = graphWidth < 640;
-  const step = graphWidth ? Math.min(17, Math.max(2, (graphWidth - (compact ? 0 : 44)) / 55)) : 8;
-  const gap = Math.max(0.65, Math.min(3, step * .16));
-  const months = ["Jan", "", "Mar", "", "May", "", "Jul", "", "Sep", "", "Nov", ""];
+  const panel = "w-full min-w-0 rounded-xl border border-zinc-300/70 bg-secondary-bg p-2 dark:border-zinc-700/80 dark:bg-primary-bg md:p-4";
   const periods = [{ value: undefined, label: "12 mo" }, ...years.map(value => ({ value, label: String(value) }))];
 
   return (
     <div className="flex min-w-0 flex-col gap-3 xl:flex-row">
-      <div className="min-w-0 flex-1" ref={panelRef}>
+      <div className="min-w-0 flex-1">
         {!current ? (
           <ContributionGraphPlaceholder />
         ) : "error" in current ? (
@@ -150,24 +157,13 @@ export default function ContributionGraph({initial, asOf}: {initial?: Activity[]
           <p role="status" className={panel}>No GitHub activity for this period.</p>
         ) : (
           <div className={`max-w-full portfolio-fit-graph ${panel}`}>
-            {current.asOf && <p className="mb-2 text-xs text-zinc-500 dark:text-zinc-400">Last verified: {current.asOf}</p>}
+            {current.asOf && <p className="mb-2 px-1 text-xs text-zinc-600 dark:text-zinc-400">Last verified: {current.asOf}</p>}
             <div key={requestKey} className="portfolio-graph-enter">
-              <ActivityCalendar
-                data={current.data}
-                totalCount={current.total}
-                labels={{
-                  totalCount: `{{count}} contributions in ${year === "last" ? "the last year" : year}`,
-                  ...(compact ? { months } : {}),
-                }}
-                theme={github}
-                colorScheme={colorScheme}
-                blockSize={Math.max(1, step - gap)}
-                blockMargin={gap}
-                blockRadius={Math.min(2, (step - gap) / 4)}
-                fontSize={compact ? 10 : 13}
-                showWeekdayLabels={!compact}
-                hideColorLegend={compact}
-              />
+              <ContributionHeatmap data={current.data} />
+              <p className="mt-3 px-1 text-sm text-zinc-800 dark:text-zinc-200">
+                <strong className="text-lg font-semibold tabular-nums">{current.total?.toLocaleString("en-US")}</strong>{" "}
+                contributions {year === "last" ? "in the last year" : `in ${year}`}
+              </p>
             </div>
           </div>
         )}
@@ -179,7 +175,7 @@ export default function ContributionGraph({initial, asOf}: {initial?: Activity[]
             <button key={label} type="button" aria-pressed={selected}
               aria-label={value ? label : "Last 12 months"}
               onClick={() => setCalendarYear(value)}
-              className={`relative isolate min-w-0 whitespace-nowrap rounded-lg px-1 py-2.5 text-[10px] font-medium transition-colors sm:text-xs xl:px-4 xl:text-sm ${selected ? "text-white" : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"}`}>
+              className={`relative isolate min-w-0 whitespace-nowrap rounded-lg px-1 py-2.5 text-xs font-medium transition-colors sm:text-sm xl:px-4 ${selected ? "text-white" : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"}`}>
               {selected && <MotionSpan layoutId="contribution-period-pill" className="absolute inset-0 -z-10 rounded-lg bg-violet-600"
                 transition={reduceMotion ? {duration: 0} : {type: "spring", stiffness: 420, damping: 34}} />}
               {label}
