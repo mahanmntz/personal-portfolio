@@ -7,6 +7,8 @@ import type { ShelfEntry, ShelfKind } from "./photo";
 import SectionHeading from "./SectionHeading";
 import { spotifyArtwork, spotifyUrl } from "./spotify/links";
 import styles from "./media.module.css";
+import ListeningDesk, { type ListeningRecord } from "./ListeningDesk";
+import BookLayout from "./BookLayout";
 
 export type ShelfDefinition = { id: string; title: string; caption: string; Icon: IconType; kinds: ShelfKind[]; tone: string };
 
@@ -63,6 +65,17 @@ export function MediaShelf({ shelf, entries, spotifyProfile }: {
   shelf: ShelfDefinition; entries: ShelfEntry[]; spotifyProfile?: string;
 }) {
   const isPlaylist = shelf.tone === "vinyl";
+  const records: ListeningRecord[] = isPlaylist ? entries.flatMap((entry) => {
+    const url = spotifyUrl(entry.link, "playlist");
+    if (!url) return [];
+    const matched = spotifyUrl(entry.spotifyMatch?.sourceUrl, "playlist") === url ? entry.spotifyMatch : undefined;
+    const cover = entry.cover && /^image-[a-f0-9]+-\d+x\d+-[a-z0-9]+$/i.test(entry.cover)
+      ? urlFor(entry.cover).width(320).quality(72).url() : spotifyArtwork(matched?.artworkUrl) ?? entry.sampleArtwork;
+    return [{ id: entry.id, title: `${matched?.title || entry.title}${entry.sample ? " (sample)" : ""}`, cover, url, detail: entry.detail, note: entry.note }];
+  }) : [];
+  const recordIds = new Set(records.map(({ id }) => id));
+  const otherEntries = isPlaylist ? entries.filter((entry) => !recordIds.has(entry.id)) : entries;
+  const cards = otherEntries.map((entry) => <MediaCard key={entry.id} entry={entry} />);
   return (
     <section id={shelf.id} aria-labelledby={`${shelf.id}-title`} className={styles.shelf} data-tone={shelf.tone}>
       <SectionHeading id={shelf.id} title={shelf.title} label={shelf.caption} Icon={shelf.Icon} aside={
@@ -73,9 +86,9 @@ export function MediaShelf({ shelf, entries, spotifyProfile }: {
           </a>}
         </>
       } />
-      {entries.length ? <ul className={styles.grid}>
-        {entries.map((entry) => <MediaCard key={entry.id} entry={entry} />)}
-      </ul> : <p className={styles.empty}>{spotifyProfile ? "Find my public playlists on Spotify." : "Nothing here yet."}</p>}
+      {records.length > 0 && <ListeningDesk key={records.map(({ id }) => id).join(",")} records={records} />}
+      {otherEntries.length > 0 && (shelf.tone === "paper" ? <BookLayout>{cards}</BookLayout> : <ul className={styles.grid}>{cards}</ul>)}
+      {!entries.length && <p className={styles.empty}>{spotifyProfile ? "Find my public playlists on Spotify." : "Nothing here yet."}</p>}
     </section>
   );
 }

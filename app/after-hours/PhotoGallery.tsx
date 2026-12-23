@@ -8,7 +8,7 @@ import styles from "./gallery.module.css";
 const batchSize = 12;
 
 export default function PhotoGallery({ photos, offset }: { photos: GalleryPhoto[]; offset: number }) {
-  const [layout, setLayout] = useState<"sheet" | "strip">("sheet");
+  const [layout, setLayout] = useState<"sheet" | "scatter" | "strip">("scatter");
   const [count, setCount] = useState(batchSize);
   const [index, setIndex] = useState<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -31,11 +31,12 @@ export default function PhotoGallery({ photos, offset }: { photos: GalleryPhoto[
       <div className={styles.modeBar}>
         <span className={styles.modeCaption}>FRAME INDEX <span aria-hidden="true">·</span> 35 MM</span>
         <div className={styles.mode} role="group" aria-label="Gallery layout">
-          <button type="button" aria-pressed={layout === "sheet"} onClick={() => setLayout("sheet")}>Contact sheet</button>
+          <button type="button" aria-pressed={layout === "sheet"} onClick={() => setLayout("sheet")}>Tidy</button>
+          <button type="button" aria-pressed={layout === "scatter"} onClick={() => setLayout("scatter")}>Scatter</button>
           <button type="button" aria-pressed={layout === "strip"} onClick={() => setLayout("strip")}>Filmstrip</button>
         </div>
       </div>
-      <ul className={`${styles.grid} ${layout === "strip" ? styles.strip : ""}`} data-layout={layout}>
+      <ul className={`${styles.grid} ${layout === "strip" ? styles.strip : layout === "scatter" ? styles.scatter : ""}`} data-layout={layout}>
         {photos.slice(0, count).map((photo, position) => (
           <li key={photo.id} className={position % 6 === 0 ? styles.lead : undefined}>
             <button
@@ -53,7 +54,7 @@ export default function PhotoGallery({ photos, offset }: { photos: GalleryPhoto[
                 <img
                   src={photo.thumbnail}
                   srcSet={photo.sources}
-                  sizes={layout === "strip" ? "(min-width: 768px) 320px, 73vw" : position % 6 === 0 ?
+                  sizes={layout === "scatter" ? "(min-width: 768px) 230px, 45vw" : layout === "strip" ? "(min-width: 768px) 320px, 73vw" : position % 6 === 0 ?
                     "(min-width: 1200px) 560px, (min-width: 768px) 49vw, calc(100vw - 32px)" :
                     "(min-width: 1200px) 280px, (min-width: 768px) 24vw, 47vw"}
                   alt=""
