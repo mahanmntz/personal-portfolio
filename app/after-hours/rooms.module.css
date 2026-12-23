@@ -112,3 +112,24 @@
   .windowBar { display:none; }
   .panel { padding:0; min-height:20rem; }
 }
+
+/* A quieter, tighter room shell without shrinking the content cards. */
+.masthead { padding-bottom:.75rem; }
+.hero h1 { font-size:clamp(2.4rem,5vw,4.35rem); }
+.desktop { grid-template-columns:minmax(0,11rem) minmax(0,1fr); }
+.panel { padding:clamp(.65rem,1.65vw,1.2rem); min-height:15rem; }
+.chapters a { min-height:3.25rem; }
+@media(max-width:900px){
+  .desktop { grid-template-columns:minmax(0,1fr);gap:.65rem; }
+  .hero h1 { font-size:clamp(2.2rem,7.5vw,3.55rem); }
+  .chapters a { min-height:3.65rem;gap:.12rem; }
+  .chapterIcon { width:1.8rem;height:1.8rem;font-size:1.22rem; }
+  .chapterTitle { font-size:clamp(.72rem,2.7vw,.86rem); }
+  .panel { padding:0; }
+}
+
+@media(prefers-reduced-motion:no-preference){
+  .panel > section { animation:room-slide 280ms cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes room-slide { from{opacity:.42;transform:translateX(var(--navigation-x,18px)) scale(.994)}to{opacity:1;transform:none} }
+  .chapters[aria-busy="true"] { opacity:.82;transition:opacity .15s ease; }
+}

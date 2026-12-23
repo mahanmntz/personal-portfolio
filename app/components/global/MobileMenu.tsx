@@ -3,40 +3,14 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { RxHamburgerMenu } from "react-icons/rx";
-import {
-  HiBeaker,
-  HiBookmarkAlt,
-  HiMusicNote,
-  HiOutlineX,
-  HiUser,
-} from "react-icons/hi";
+import { HiOutlineX } from "react-icons/hi";
+import { navLinks } from "@/app/data/nav";
 import Logo from "../../../public/logo.png";
 import LogoWhite from "../../../public/logo-white.png";
 
 export default function MobileMenu() {
   const [navShow, setNavShow] = useState(false);
-  const data = [
-    {
-      title: "About",
-      href: "/about",
-      icon: HiUser,
-    },
-    {
-      title: "Projects",
-      href: "/projects",
-      icon: HiBeaker,
-    },
-    {
-      title: "Blog",
-      href: "/blog",
-      icon: HiBookmarkAlt,
-    },
-    {
-      title: "Quotes",
-      href: "/quotes",
-      icon: HiMusicNote,
-    },
-  ];
+  const data = navLinks.filter(({href}) => href !== "/");
 
   const onToggleNav = () => {
     setNavShow((status) => {

@@ -1,4 +1,6 @@
-import DeferredContributionGraph from "./DeferredContributionGraph";
+import ContributionGraph from "./ContributionGraph";
+import snapshot from "@/public/contributions.json";
+import type { Activity } from "react-activity-calendar";
 import { Slide } from "@/app/animation/Slide";
 import ScrambleText from "@/app/animation/ScrambleText";
 
@@ -12,7 +14,7 @@ export default function GithubCalendarComponent() {
       </Slide>
 
       <Slide delay={0.18}>
-        <DeferredContributionGraph />
+        <ContributionGraph initial={snapshot.periods.last.contributions as Activity[]} asOf={snapshot.asOf} />
       </Slide>
     </section>
   );

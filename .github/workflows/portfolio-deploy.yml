@@ -37,9 +37,14 @@ jobs:
           set -euo pipefail
           root=.next/standalone
           test -s "$root/server.js"
-          mkdir -p "$root/.next" "$RUNNER_TEMP/runtime"
-          cp -R public "$root/public"
-          cp -R .next/static "$root/.next/static"
+          mkdir -p "$root/public" "$root/.next/static" "$RUNNER_TEMP/runtime"
+          cp -a public/. "$root/public/"
+          cp -a .next/static/. "$root/.next/static/"
+          test ! -d "$root/public/public"
+          test ! -d "$root/.next/static/static"
+          for asset in portfolio-profile.webp portfolio-studo.webp after-hours/rain-320.webp noise.webp contributions.json; do
+            test -s "$root/public/$asset"
+          done
           test -z "$(find "$root" \( -name .git -o -name '.env*' \) -print -quit)"
           printf '{"sha":"%s"}\n' "$GITHUB_SHA" > "$root/public/__portfolio_runtime.json"
           # Trace output can contain symlinks. Dereference only links contained in the bundle.
@@ -101,12 +106,19 @@ jobs:
           for i in {1..24}; do
             if curl --max-time 8 -fsS -H 'Cache-Control: no-cache' "https://mahanmontazeri.ir/__portfolio_runtime.json?v=$GITHUB_SHA" |
                 jq -e --arg sha "$GITHUB_SHA" '.sha == $sha' >/dev/null; then
+              healthy=true
               for path in / /projects /blog /studio; do
-                curl --max-time 10 -fsS -o /dev/null "https://mahanmontazeri.ir$path"
+                curl --max-time 10 -fsS -o /dev/null "https://mahanmontazeri.ir$path" || healthy=false
               done
+              for asset in portfolio-profile.webp portfolio-studo.webp after-hours/rain-320.webp noise.webp; do
+                kind=$(curl --max-time 10 -fsS -o /dev/null -w "%{content_type}" "https://mahanmontazeri.ir/$asset?v=$GITHUB_SHA") || healthy=false
+                [[ "$kind" == image/* ]] || healthy=false
+              done
+              if [[ "$healthy" != true ]]; then sleep 10; continue; fi
               gallery_html=$(mktemp)
-              curl --max-time 10 -fsS -o "$gallery_html" https://mahanmontazeri.ir/after-hours
-              grep -q 'data-room="gallery"' "$gallery_html"
+              if ! curl --max-time 10 -fsS -o "$gallery_html" https://mahanmontazeri.ir/after-hours || ! grep -q 'data-room="gallery"' "$gallery_html"; then
+                rm -f "$gallery_html"; sleep 10; continue
+              fi
               rm -f "$gallery_html"
               echo "Verified runtime at $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
               exit 0

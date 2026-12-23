@@ -14,7 +14,6 @@ export default function BottomNav() {
         return (
           <Link key={href} href={href} prefetch={false} aria-label={title} aria-current={active ? "page" : undefined}>
             <Icon aria-hidden="true" />
-            <span>{title === "After Hours" ? "After Hours" : title}</span>
           </Link>
         );
       })}

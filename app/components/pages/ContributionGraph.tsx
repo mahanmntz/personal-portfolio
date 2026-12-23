@@ -29,7 +29,7 @@ function isActivity(value: unknown): value is Activity {
   );
 }
 
-export default function ContributionGraph() {
+export default function ContributionGraph({initial, asOf}: {initial?: Activity[]; asOf?: string} = {}) {
   const [calendarYear, setCalendarYear] = useState<number>();
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result>();
@@ -73,7 +73,7 @@ export default function ContributionGraph() {
     async function load() {
       // Same-origin verified snapshot renders even when external GitHub APIs are blocked.
       // The server refresh runs concurrently and replaces it when available.
-      let hasSnapshot = false;
+      let hasSnapshot = year === "last" && !!initial?.length;
       const stored = fetch("/contributions.json", { signal: controller.signal })
         .then(async (response) => {
           if (!response.ok) throw new Error("snapshot");
@@ -106,13 +106,13 @@ export default function ContributionGraph() {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [joinYear, requestKey, today, username, year]);
+  }, [initial, joinYear, requestKey, today, username, year]);
 
   if (!username || !years.length) {
     return <p className="text-sm text-zinc-600 dark:text-zinc-400">GitHub activity is unavailable.</p>;
   }
 
-  const current = result?.key === requestKey ? result : undefined;
+  const current = result?.key === requestKey ? result : year === "last" && initial?.length ? {key:requestKey,data:initial,total:initial.reduce((sum,row)=>sum+row.count,0),asOf} : undefined;
   const panel = "w-full min-w-0 rounded-lg border border-zinc-200 bg-secondary-bg p-4 dark:border-zinc-800 dark:bg-primary-bg md:p-8";
 
   return (

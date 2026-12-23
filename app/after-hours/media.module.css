@@ -81,3 +81,24 @@
 @media(min-width:520px){.bookWall{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.8rem 1.25rem;}}
 @media(min-width:880px){.bookWall{grid-template-columns:repeat(4,minmax(0,1fr));}}
 @media(min-width:1240px){.bookWall{grid-template-columns:repeat(5,minmax(0,1fr));gap:2rem 1.5rem;}}
+
+/* A real cover shelf: unified grid, cover opens an in-page reading card. */
+.bookWall { grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.15rem .75rem; }
+.bookButton { display:block;width:100%;text-align:left;border-radius:.3rem; }
+.bookButton:focus-visible { outline:2px solid var(--accent);outline-offset:4px; }
+.bookButton .art { width:100%;display:grid; }
+.bookButton .copy strong { font-size:.84rem;line-height:1.25; }
+.bookButton .copy > span { color:var(--soft);font-size:.72rem;line-height:1.3; }
+.bookDialog { width:min(calc(100% - 28px),35rem);max-height:85dvh;margin:auto;padding:0;border:1px solid var(--line);border-radius:1rem;background:var(--window);color:var(--ink);box-shadow:0 25px 90px #0005;overflow:auto; }
+.bookDialog::backdrop { background:#1515159c; }
+.bookDetail { position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1.2rem;padding:1.3rem;align-items:center; }
+.detailArt { position:relative;aspect-ratio:2/3;background:var(--paper);overflow:hidden;border-radius:.25rem; }
+.detailArt img { width:100%;height:100%;object-fit:contain; }
+.bookDetail h3 { font-size:clamp(1.25rem,4vw,1.8rem);font-weight:700;line-height:1.15;margin-bottom:.6rem; }
+.bookDetail p { color:var(--soft);font-size:.88rem;margin:.5rem 0;white-space:pre-line; }
+.bookDetail a { display:inline-block;color:var(--accent);font-size:.8rem;text-decoration:underline;margin-top:.7rem; }
+.closeBook { position:absolute;right:.4rem;top:.4rem;z-index:3;display:grid;place-items:center;min-height:44px;min-width:44px;border-radius:50%;background:var(--paper);font-size:1.2rem; }
+@media(min-width:560px){.bookWall{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4rem 1rem;}}
+@media(min-width:1000px){.bookWall{grid-template-columns:repeat(5,minmax(0,1fr));}}
+@media(max-width:480px){.bookDetail{grid-template-columns:1fr;padding:2rem 1.1rem 1.1rem;}.detailArt{width:min(55%,12rem);justify-self:center;}}
+@media(prefers-reduced-motion:no-preference){.bookDialog[open]{animation:bookDetails .24s cubic-bezier(.2,.8,.2,1) both;}@keyframes bookDetails{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}}

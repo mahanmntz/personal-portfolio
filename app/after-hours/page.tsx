@@ -1,3 +1,4 @@
+import { sameOriginSanityImage } from "@/lib/sanity-thumbnail";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -73,7 +74,7 @@ function toPhoto(doc: GalleryDocument): GalleryPhoto | null {
   if (!Number.isSafeInteger(width) || width < 1) return null;
   const title = doc.title?.trim() || "Untitled photograph";
   const widths = Array.from(new Set([192, 320, 480, 640, 960].map((w) => Math.min(w, width))));
-  const thumbnail = (w: number) => urlFor(doc.image).width(w).quality(72).url();
+  const thumbnail = (w: number) => sameOriginSanityImage(urlFor(doc.image).width(w).quality(72).url());
   const takenOn = doc.takenOn ? new Date(`${doc.takenOn}T00:00:00Z`) : null;
 
   return {
@@ -88,7 +89,7 @@ function toPhoto(doc: GalleryDocument): GalleryPhoto | null {
       : undefined,
     thumbnail: thumbnail(Math.min(640, width)),
     sources: widths.map((w) => `${thumbnail(w)} ${w}w`).join(", "),
-    full: urlFor(doc.image).width(Math.min(1440, width)).height(1440).quality(83).url(),
+    full: sameOriginSanityImage(urlFor(doc.image).width(Math.min(1440, width)).height(1440).quality(83).url()),
   };
 }
 
@@ -118,7 +119,14 @@ async function AfterHoursContent({ view, room, page }: { view: WatchView; room: 
       ? [...published, ...publicPlaylists.filter((entry) => !customUrls.has(spotifyUrl(entry.link, "playlist")))]
       : published.length || data.settings?.hideSamplePicks ? published
       : spotifyProfile ? [] : samplePicks.filter((entry) => shelf.kinds.includes(entry.kind));
-    if (room === "watchlist") return <Watchlist view={view} entries={entries} />;
+    if (room === "watchlist") {
+      const confirmed = samplePicks.find(({id}) => id === "owner-game-of-thrones")!;
+      const existing = entries.find((entry) => entry.kind === "series" && entry.title.trim().toLowerCase() === "game of thrones");
+      const ranked = { ...confirmed, ...existing, rank: 1, sample: false, link: confirmed.link };
+      const others = entries.filter((entry) => entry.id !== existing?.id && entry.id !== confirmed.id)
+        .map((entry) => entry.kind === "series" && entry.rank === 1 ? {...entry, rank: 2} : entry);
+      return <Watchlist view={view} entries={[ranked, ...others]} />;
+    }
     return <MediaShelf shelf={shelf} entries={entries} spotifyProfile={spotifyProfile} pinnedPlaylists={data.settings?.pinnedPlaylists?.map((value) => spotifyUrl(value, "playlist")).filter((value): value is string => !!value)} />;
   }
 
