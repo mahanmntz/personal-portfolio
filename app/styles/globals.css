@@ -269,8 +269,8 @@ h4 {
 html { --navigation-x: 22px; }
 html[data-nav-direction="back"] { --navigation-x:-22px; }
 @media (prefers-reduced-motion:no-preference) {
-  @keyframes portfolio-route-in { from { opacity:.48; transform:translateX(var(--navigation-x)) scale(.993); } to { opacity:1; transform:none; } }
-  .portfolio-page-enter { animation:portfolio-route-in 280ms cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes portfolio-route-in { from { opacity:.18; transform:translateX(var(--navigation-x)) scale(.985); } to { opacity:1; transform:none; } }
+  .portfolio-page-enter { animation:portfolio-route-in 420ms cubic-bezier(.2,.8,.2,1) both; }
   .portfolio-section-enter { animation:none; }
 }
 
@@ -280,3 +280,12 @@ html[data-nav-direction="back"] { --navigation-x:-22px; }
 .portfolio-fit-graph .react-activity-calendar__scroll-container { overflow: visible; }
 .portfolio-fit-graph .react-activity-calendar__calendar { max-width: 100%; height: auto; }
 .portfolio-fit-graph .react-activity-calendar__footer { white-space: normal; }
+
+/* Year changes animate after the new data is ready, without hiding the page. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes portfolio-graph-in {
+    from { opacity: .28; transform: translateY(7px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .portfolio-graph-enter { animation: portfolio-graph-in 360ms cubic-bezier(.22,1,.36,1) both; }
+}
