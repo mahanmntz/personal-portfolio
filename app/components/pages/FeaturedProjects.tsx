@@ -10,7 +10,7 @@ import StackIcons from "../shared/StackIcons";
 
 export default function FeaturedProjects({ projects }: { projects: ProjectType[] }) {
   return (
-    <section className="mt-20 md:mt-28">
+    <section className="mt-12 md:mt-20">
       <Slide delay={0.16}>
         <div className="mb-16 flex items-end justify-between gap-4">
           <h2 className="font-incognito text-4xl font-bold tracking-tight">

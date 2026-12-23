@@ -122,9 +122,17 @@ export default function ContributionGraph({initial, asOf}: {initial?: Activity[]
   // Size the graph to its actual panel, not the viewport. Reserve enough width
   // for any year (including a partial week on both ends).
   const compact = graphWidth < 640;
-  const step = graphWidth ? Math.min(17, Math.max(2, (graphWidth - (compact ? 0 : 44)) / 55)) : 5;
+  const stacked = graphWidth < 560;
+  const step = graphWidth ? Math.min(17, Math.max(2, (graphWidth - (compact ? 0 : 44)) / (stacked ? 28 : 55))) : 8;
   const gap = Math.max(0.75, Math.min(4, step * .23));
   const months = ["Jan", "", "Mar", "", "May", "", "Jul", "", "Sep", "", "Nov", ""];
+  // Split on a Sunday, so the two rows represent contiguous, non-overlapping
+  // weeks. All actual dates/counts stay intact; desktop retains the year grid.
+  const data = current && "data" in current ? current.data : [];
+  const splitAt = stacked && data.length > 7 * 26
+    ? data.findIndex((entry, index) => index >= 7 * 26 && new Date(entry.date + "T00:00:00Z").getUTCDay() === 0)
+    : -1;
+  const groups = splitAt > 0 ? [data.slice(0, splitAt), data.slice(splitAt)] : [data];
 
   return (
     <div className="flex min-w-0 flex-col gap-4 xl:flex-row">
@@ -147,22 +155,31 @@ export default function ContributionGraph({initial, asOf}: {initial?: Activity[]
         ) : (
           <div className={`max-w-full portfolio-fit-graph ${panel}`}>
             {current.asOf && <p className="mb-2 text-xs text-zinc-500 dark:text-zinc-400">Last verified: {current.asOf}</p>}
-            <ActivityCalendar
-              data={current.data}
-              totalCount={current.total}
-              labels={{
-                totalCount: `{{count}} contributions in ${year === "last" ? "the last year" : year}`,
-                ...(compact ? { months } : {}),
-              }}
-              theme={github}
-              colorScheme={colorScheme}
-              blockSize={Math.max(1, step - gap)}
-              blockMargin={gap}
-              blockRadius={Math.min(2, (step - gap) / 4)}
-              fontSize={compact ? 11 : 13}
-              showWeekdayLabels={!compact}
-              hideColorLegend={compact}
-            />
+            <div className={stacked ? "flex flex-col gap-3" : undefined}>
+              {groups.map((group, index) => (
+                <ActivityCalendar
+                  key={group[0]?.date ?? index}
+                  data={group}
+                  totalCount={current.total}
+                  labels={{
+                    totalCount: `{{count}} contributions in ${year === "last" ? "the last year" : year}`,
+                    ...(compact && !stacked ? { months } : {}),
+                  }}
+                  theme={github}
+                  colorScheme={colorScheme}
+                  blockSize={Math.max(1, step - gap)}
+                  blockMargin={gap}
+                  blockRadius={Math.min(2, (step - gap) / 4)}
+                  fontSize={compact ? 11 : 13}
+                  showWeekdayLabels={!compact}
+                  hideColorLegend={compact}
+                  hideTotalCount={stacked}
+                />
+              ))}
+            </div>
+            {stacked && <p className="mt-3 text-xs text-zinc-600 dark:text-zinc-400">
+              {current.total?.toLocaleString("en-US")} contributions in {year === "last" ? "the last year" : year}
+            </p>}
           </div>
         )}
       </div>
