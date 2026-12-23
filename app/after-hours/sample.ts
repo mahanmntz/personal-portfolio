@@ -201,7 +201,7 @@ export const samplePicks: ShelfEntry[] = [
     "id": "sample-film-1",
     "detail": "2014",
     "sampleArtwork": "https://upload.wikimedia.org/wikipedia/en/b/bc/Interstellar_film_poster.jpg",
-    "link": "https://en.wikipedia.org/?curid=6009939"
+    "link": "https://www.imdb.com/title/tt0816692/"
   },
   {
     "kind": "film",
@@ -211,7 +211,7 @@ export const samplePicks: ShelfEntry[] = [
     "id": "sample-film-2",
     "detail": "1994",
     "sampleArtwork": "https://upload.wikimedia.org/wikipedia/en/8/81/ShawshankRedemptionMoviePoster.jpg",
-    "link": "https://en.wikipedia.org/?curid=30625"
+    "link": "https://www.imdb.com/title/tt0111161/"
   },
   {
     "kind": "film",
@@ -221,7 +221,7 @@ export const samplePicks: ShelfEntry[] = [
     "id": "sample-film-3",
     "detail": "2008",
     "sampleArtwork": "https://upload.wikimedia.org/wikipedia/en/1/1c/The_Dark_Knight_%282008_film%29.jpg",
-    "link": "https://en.wikipedia.org/?curid=4276475"
+    "link": "https://www.imdb.com/title/tt0468569/"
   },
   {
     "kind": "film",
@@ -231,7 +231,7 @@ export const samplePicks: ShelfEntry[] = [
     "id": "sample-film-4",
     "detail": "2010",
     "sampleArtwork": "https://upload.wikimedia.org/wikipedia/en/2/2e/Inception_%282010%29_theatrical_poster.jpg",
-    "link": "https://en.wikipedia.org/?curid=23270459"
+    "link": "https://www.imdb.com/title/tt1375666/"
   },
   {
     "kind": "film",
@@ -241,7 +241,7 @@ export const samplePicks: ShelfEntry[] = [
     "id": "sample-film-5",
     "detail": "2006",
     "sampleArtwork": "https://upload.wikimedia.org/wikipedia/en/d/d2/Prestige_poster.jpg",
-    "link": "https://en.wikipedia.org/?curid=2809621"
+    "link": "https://www.imdb.com/title/tt0482571/"
   },
   {
     "kind": "film",
@@ -251,7 +251,7 @@ export const samplePicks: ShelfEntry[] = [
     "id": "sample-film-6",
     "detail": "2010",
     "sampleArtwork": "https://upload.wikimedia.org/wikipedia/en/8/8c/The_Social_Network_film_poster.png",
-    "link": "https://en.wikipedia.org/?curid=24319139"
+    "link": "https://www.imdb.com/title/tt1285016/"
   },
   {
     "kind": "film",
@@ -261,7 +261,7 @@ export const samplePicks: ShelfEntry[] = [
     "id": "sample-film-7",
     "detail": "2014",
     "sampleArtwork": "https://upload.wikimedia.org/wikipedia/en/0/01/Whiplash_poster.jpg",
-    "link": "https://en.wikipedia.org/?curid=41684727"
+    "link": "https://www.imdb.com/title/tt2582802/"
   },
   {
     "kind": "film",
@@ -271,7 +271,7 @@ export const samplePicks: ShelfEntry[] = [
     "id": "sample-film-8",
     "detail": "2016",
     "sampleArtwork": "https://upload.wikimedia.org/wikipedia/en/d/df/Arrival%2C_Movie_Poster.jpg",
-    "link": "https://en.wikipedia.org/?curid=43991244"
+    "link": "https://www.imdb.com/title/tt2543164/"
   },
   {
     "kind": "film",
@@ -281,7 +281,7 @@ export const samplePicks: ShelfEntry[] = [
     "id": "sample-film-9",
     "detail": "2014",
     "sampleArtwork": "https://upload.wikimedia.org/wikipedia/en/1/1c/The_Grand_Budapest_Hotel.png",
-    "link": "https://en.wikipedia.org/?curid=38041226"
+    "link": "https://www.imdb.com/title/tt2278388/"
   },
   {
     "kind": "film",
@@ -291,106 +291,135 @@ export const samplePicks: ShelfEntry[] = [
     "id": "sample-film-10",
     "detail": "2013",
     "sampleArtwork": "https://upload.wikimedia.org/wikipedia/en/f/f2/The_Secret_Life_of_Walter_Mitty_2013_poster.jpg",
-    "link": "https://en.wikipedia.org/?curid=39246316"
+    "link": "https://www.imdb.com/title/tt0359950/"
   },
   {
     "kind": "series",
     "title": "Breaking Bad",
-    "rank": 1,
+    "rank": 2,
     "sample": true,
     "id": "sample-series-1",
     "detail": "2008",
     "sampleArtwork": "https://static.tvmaze.com/uploads/images/medium_portrait/501/1253519.jpg",
-    "link": "https://www.tvmaze.com/shows/169/breaking-bad"
+    "link": "https://www.imdb.com/title/tt0903747/"
   },
   {
     "kind": "series",
     "title": "Better Call Saul",
-    "rank": 2,
+    "rank": 3,
     "sample": true,
     "id": "sample-series-2",
     "detail": "2015",
     "sampleArtwork": "https://static.tvmaze.com/uploads/images/medium_portrait/501/1253515.jpg",
-    "link": "https://www.tvmaze.com/shows/618/better-call-saul"
+    "link": "https://www.imdb.com/title/tt3032476/"
   },
   {
     "kind": "series",
     "title": "Severance",
-    "rank": 3,
+    "rank": 4,
     "sample": true,
     "id": "sample-series-3",
     "detail": "2022",
     "sampleArtwork": "https://static.tvmaze.com/uploads/images/medium_portrait/548/1371406.jpg",
-    "link": "https://www.tvmaze.com/shows/44933/severance"
+    "link": "https://www.imdb.com/title/tt11280740/"
   },
   {
     "kind": "series",
     "title": "Mr. Robot",
-    "rank": 4,
+    "rank": 5,
     "sample": true,
     "id": "sample-series-4",
     "detail": "2015",
     "sampleArtwork": "https://static.tvmaze.com/uploads/images/medium_portrait/211/528026.jpg",
-    "link": "https://www.tvmaze.com/shows/1871/mr-robot"
+    "link": "https://www.imdb.com/title/tt4158110/"
   },
   {
     "kind": "series",
     "title": "Dark",
-    "rank": 5,
+    "rank": 6,
     "sample": true,
     "id": "sample-series-5",
     "detail": "2017",
     "sampleArtwork": "https://static.tvmaze.com/uploads/images/medium_portrait/504/1262352.jpg",
-    "link": "https://www.tvmaze.com/shows/17861/dark"
+    "link": "https://www.imdb.com/title/tt5753856/"
   },
   {
     "kind": "series",
     "title": "Chernobyl",
-    "rank": 6,
+    "rank": 7,
     "sample": true,
     "id": "sample-series-6",
     "detail": "2019",
     "sampleArtwork": "https://static.tvmaze.com/uploads/images/medium_portrait/193/482599.jpg",
-    "link": "https://www.tvmaze.com/shows/30770/chernobyl"
+    "link": "https://www.imdb.com/title/tt7366338/"
   },
   {
     "kind": "series",
     "title": "The Wire",
-    "rank": 7,
+    "rank": 8,
     "sample": true,
     "id": "sample-series-7",
     "detail": "2002",
     "sampleArtwork": "https://static.tvmaze.com/uploads/images/medium_portrait/504/1260189.jpg",
-    "link": "https://www.tvmaze.com/shows/179/the-wire"
+    "link": "https://www.imdb.com/title/tt0306414/"
   },
   {
     "kind": "series",
     "title": "The Bear",
-    "rank": 8,
+    "rank": 9,
     "sample": true,
     "id": "sample-series-8",
     "detail": "2022",
     "sampleArtwork": "https://static.tvmaze.com/uploads/images/medium_portrait/629/1574642.jpg",
-    "link": "https://www.tvmaze.com/shows/54198/the-bear"
+    "link": "https://www.imdb.com/title/tt14452776/"
   },
   {
     "kind": "series",
     "title": "Sherlock",
-    "rank": 9,
+    "rank": 10,
     "sample": true,
     "id": "sample-series-9",
     "detail": "2010",
     "sampleArtwork": "https://static.tvmaze.com/uploads/images/medium_portrait/171/428042.jpg",
-    "link": "https://www.tvmaze.com/shows/335/sherlock"
+    "link": "https://www.imdb.com/title/tt1475582/"
   },
   {
     "kind": "series",
     "title": "Black Mirror",
-    "rank": 10,
+    "rank": 11,
     "sample": true,
     "id": "sample-series-10",
     "detail": "2011",
     "sampleArtwork": "https://static.tvmaze.com/uploads/images/medium_portrait/564/1411764.jpg",
-    "link": "https://www.tvmaze.com/shows/305/black-mirror"
+    "link": "https://www.imdb.com/title/tt2085059/"
+  },
+  {
+    "kind": "series",
+    "title": "Game of Thrones",
+    "rank": 1,
+    "id": "owner-game-of-thrones",
+    "detail": "2011",
+    "sampleArtwork": "https://static.tvmaze.com/uploads/images/medium_portrait/498/1245274.jpg",
+    "link": "https://www.imdb.com/title/tt0944947/"
+  },
+  {
+    "kind": "series",
+    "title": "House of the Dragon",
+    "rank": 12,
+    "sample": true,
+    "id": "sample-house-of-the-dragon",
+    "detail": "2022",
+    "sampleArtwork": "https://static.tvmaze.com/uploads/images/medium_portrait/627/1568449.jpg",
+    "link": "https://www.imdb.com/title/tt11198330/"
+  },
+  {
+    "kind": "series",
+    "title": "A Knight of the Seven Kingdoms",
+    "rank": 13,
+    "sample": true,
+    "id": "sample-knight-of-seven-kingdoms",
+    "detail": "2026",
+    "sampleArtwork": "https://static.tvmaze.com/uploads/images/medium_portrait/657/1644733.jpg",
+    "link": "https://www.imdb.com/title/tt27497448/"
   }
 ];

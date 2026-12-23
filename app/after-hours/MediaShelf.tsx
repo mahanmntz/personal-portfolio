@@ -1,3 +1,4 @@
+import { sameOriginSanityImage } from "@/lib/sanity-thumbnail";
 import type { IconType } from "react-icons";
 import { HiArrowUpRight, HiOutlineBookOpen, HiOutlineMusicalNote } from "react-icons/hi2";
 import { FaSpotify } from "react-icons/fa";
@@ -10,6 +11,7 @@ import styles from "./media.module.css";
 import ListeningDesk, { type ListeningRecord } from "./ListeningDesk";
 import BookLayout from "./BookLayout";
 import Artwork from "./Artwork";
+import BookCard from "./BookCard";
 
 export type ShelfDefinition = { id: string; title: string; caption: string; Icon: IconType; kinds: ShelfKind[]; tone: string };
 
@@ -27,13 +29,14 @@ function MediaCard({ entry }: { entry: ShelfEntry }) {
   const preview = spotify && spotifyUrl(entry.spotifyMatch?.sourceUrl, "playlist") === spotify
     ? entry.spotifyMatch : undefined;
   const cover = entry.cover && /^image-[a-f0-9]+-\d+x\d+-[a-z0-9]+$/i.test(entry.cover)
-    ? urlFor(entry.cover).width(400).quality(76).url()
+    ? sameOriginSanityImage(urlFor(entry.cover).width(400).quality(76).url())
     : matched?.artworkUrl ?? spotifyArtwork(preview?.artworkUrl) ?? entry.sampleArtwork;
   const external = spotify || httpsUrl(entry.link) || matched?.sourceUrl;
   const Icon = isPlaylist ? HiOutlineMusicalNote : HiOutlineBookOpen;
   const title = preview?.title || entry.title;
   const credit = entry.detail || matched?.metadata;
   const label = credit || (isPlaylist ? "Playlist" : "Book");
+  if (entry.kind === "book") return <BookCard title={title} author={label} cover={cover} note={entry.note} external={external} />;
 
   return (
     <li className={styles.card} data-kind={entry.kind}>
@@ -70,7 +73,7 @@ export function MediaShelf({ shelf, entries, spotifyProfile, pinnedPlaylists = [
     if (!url) return [];
     const matched = spotifyUrl(entry.spotifyMatch?.sourceUrl, "playlist") === url ? entry.spotifyMatch : undefined;
     const cover = entry.cover && /^image-[a-f0-9]+-\d+x\d+-[a-z0-9]+$/i.test(entry.cover)
-      ? urlFor(entry.cover).width(320).quality(72).url() : spotifyArtwork(matched?.artworkUrl) ?? entry.sampleArtwork;
+      ? sameOriginSanityImage(urlFor(entry.cover).width(320).quality(72).url()) : spotifyArtwork(matched?.artworkUrl) ?? entry.sampleArtwork;
     return [{ id: entry.id, pinned: entry.pinned === true || pinnedPlaylists.includes(url), title: `${matched?.title || entry.title}${entry.sample ? " (sample)" : ""}`, cover, url, detail: entry.detail, note: entry.note }];
   }).sort((a, b) => Number(b.pinned) - Number(a.pinned)) : [];
   const recordIds = new Set(records.map(({ id }) => id));
