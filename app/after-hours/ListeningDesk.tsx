@@ -28,7 +28,7 @@ export default function ListeningDesk({ records }: { records: ListeningRecord[] 
             <span className={styles.label}>
               <HiMusicalNote />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {record.cover && <img src={record.cover} alt="" width={112} height={112} decoding="async" referrerPolicy="no-referrer" />}
+              {record.cover && <img key={record.id} src={record.cover} alt="" width={112} height={112} decoding="async" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} />}
             </span>
           </div>
           <div className={styles.track} aria-live="polite">
@@ -60,7 +60,7 @@ export default function ListeningDesk({ records }: { records: ListeningRecord[] 
               <span className={styles.queueIndex}>{String(index + 1).padStart(2, "0")}</span>
               <span className={styles.miniArt}><HiMusicalNote aria-hidden="true" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {item.cover && <img src={item.cover} alt="" width={40} height={40} loading="lazy" decoding="async" referrerPolicy="no-referrer" />}
+                {item.cover && <img src={item.cover} alt="" width={40} height={40} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} />}
               </span>
               <span className={styles.queueTitle}>{item.title}</span>
               <span className={styles.indicator} aria-hidden="true">{selected === index ? "●" : "›"}</span>
