@@ -2,14 +2,15 @@ import Link from "next/link";
 import { navLinks } from "@/app/data/nav";
 import UnmountStudio from "./Unmount";
 import styles from "./Footer.module.css";
+import { SiNextdotjs, SiReact, SiSanity } from "react-icons/si";
 import { socialLinks } from "@/app/data/social";
 
 const elsewhere = socialLinks.filter(({ name }) => ["GitHub", "LinkedIn", "Instagram", "X"].includes(name));
 
 const colophon = [
-  { title: "Next.js", href: "https://nextjs.org" },
-  { title: "React", href: "https://react.dev" },
-  { title: "Sanity", href: "https://sanity.io" },
+  { title: "Next.js", href: "https://nextjs.org", Icon: SiNextdotjs },
+  { title: "React", href: "https://react.dev", Icon: SiReact },
+  { title: "Sanity", href: "https://sanity.io", Icon: SiSanity },
 ];
 
 export default function Footer() {
@@ -31,11 +32,11 @@ export default function Footer() {
                 ))}
               </ul>
             </nav>
-            <nav aria-label="Social profiles" className={styles.group}>
+            <nav aria-label="Social profiles" className={`${styles.group} ${styles.social}`}>
               <ul>
                 {elsewhere.map(({ name, url, icon: Icon }) => (
                   <li key={url}>
-                    <a href={url} target="_blank" rel="noopener noreferrer"><Icon aria-hidden="true" /> {name}</a>
+                    <a href={url} target="_blank" rel="noopener noreferrer" aria-label={name} title={name}><Icon aria-hidden="true" /></a>
                   </li>
                 ))}
               </ul>
@@ -45,8 +46,8 @@ export default function Footer() {
             <small>© {new Date().getUTCFullYear()} Mahan Montazeri</small>
             <div className={styles.colophon}>
               <span>Built with</span>
-              {colophon.map(({ title, href }) => (
-                <a key={href} href={href}>{title}</a>
+              {colophon.map(({ title, href, Icon }) => (
+                <a key={href} href={href} title={title} aria-label={title} target="_blank" rel="noopener noreferrer"><Icon aria-hidden="true" /></a>
               ))}
             </div>
           </div>
