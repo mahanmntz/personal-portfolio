@@ -10,6 +10,14 @@ const localAssets: Record<string, string> = {
   "/images/jcqmv8tv/production/9465f869f2972dc7b3bb24ae586c96f874ebfe24-400x400.jpg": "/portfolio-profile.webp"
 };
 
+export function sameOriginSanityImage(source: string): string {
+  try {
+    const url = new URL(source);
+    if (url.origin !== "https://cdn.sanity.io" || !/^\/images\/jcqmv8tv\/production\/[a-f0-9]{32,64}-\d{1,5}x\d{1,5}\.(?:jpg|jpeg|png|webp|avif)$/i.test(url.pathname)) return source;
+    return "/api/sanity-image?src=" + encodeURIComponent(url.href);
+  } catch { return source; }
+}
+
 /**
  * Next static export does not run the Next image optimizer. Ask the Sanity CDN
  * for a right-sized raster rendition without rewriting other providers or SVGs.
@@ -30,7 +38,7 @@ export function sanityThumbnail(source: string, width: number): string {
     url.searchParams.set("fit", "max");
     url.searchParams.set("auto", "format");
     url.searchParams.set("q", "80");
-    return url.href;
+    return sameOriginSanityImage(url.href);
   } catch {
     return source;
   }
