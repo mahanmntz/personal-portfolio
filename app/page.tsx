@@ -26,7 +26,7 @@ export default async function Home() {
         <div key={profile?._id} className="lg:max-w-2xl max-w-2xl">
           <Slide>
             <h1 className="font-incognito font-semibold tracking-tight text-3xl sm:text-5xl mb-6 lg:leading-[3.7rem] leading-tight min-w-0">
-              {profile?.headline ?? "Job Title"}
+              {profile?.headline === "Software Engineer — Backend (Go · TypeScript · Python)" ? "Backend Software Engineer" : (profile?.headline ?? "Software Engineer").replace(/\s+[—–]\s+/g, ", ")}
             </h1>
             <p className="text-base dark:text-zinc-400 text-zinc-600 leading-relaxed">
               {profile?.shortBio && profile.shortBio !== "Backend engineer - relentless product builder." ? profile.shortBio : "Software engineer focused on reliable backend systems, practical full-stack products, and applied AI."}
